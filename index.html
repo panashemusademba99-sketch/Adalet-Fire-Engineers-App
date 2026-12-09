@@ -1,0 +1,3570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="design-style" content="carbon">
+<title>Adalet Fire Engineers — Field Operations, Inspection & Quotation Suite</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0B2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adalet Fire">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="./vendor/lucide.min.js"></script>
+<script src="./vendor/chart.umd.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* Carbon base + Adalet Fire Engineers Chubb Navy & Fire Crimson */
+  --background: #ffffff;
+  --surface-container-low: #f4f5f7;
+  --surface-container: #f0f2f5;
+  --surface-container-high: #e2e6ec;
+
+  /* Ink */
+  --on-surface: #111827;
+  --on-surface-variant: #4b5563;
+
+  /* Rules */
+  --outline: #6b7280;
+  --outline-variant: #d1d5db;
+
+  /* Brand Accents: Chubb Navy-Blue & Fire-Crimson */
+  --primary: #0b2545;              /* Chubb Navy Blue */
+  --primary-mid: #133b6e;          /* Mid Navy */
+  --on-primary: #ffffff;
+  --primary-container: #dbeafe;
+  --on-primary-container: #0b2545;
+
+  --crimson: #c4161c;              /* Official Fire Crimson */
+  --crimson-dark: #991015;
+  --crimson-soft: #fee2e2;
+  --on-crimson: #ffffff;
+
+  --secondary: #4b5563;
+  --tertiary: #15803d;             /* Serviceable / Pass Green */
+  --tertiary-soft: #dcfce7;
+  --error: #c4161c;                /* Condemned / Fail Crimson */
+  --on-error: #ffffff;
+
+  /* Semantic */
+  --positive: #15803d;
+  --positive-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+  --focus: #c4161c;
+
+  /* Data series */
+  --data-1: #0b2545;
+  --data-2: #c4161c;
+  --data-3: #15803d;
+  --data-4: #b45309;
+  --data-5: #1d4ed8;
+  --data-context: #9ca3af;
+
+  /* Fonts */
+  --font-headline: 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+
+  /* Type scale (Focused Tool / Dashboard) */
+  --display-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+  --headline-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --subhead-size: clamp(0.975rem, 0.94rem + 0.2vw, 1.0625rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Shape & Effects */
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 9999px;
+  --shadow-1: 0 2px 6px rgb(11 37 69 / 0.1);
+  --shadow-2: 0 6px 18px rgb(11 37 69 / 0.14);
+  --rule: 1px solid var(--outline-variant);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 3px solid var(--crimson);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+/* Brand Masthead */
+.brand-header {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-bottom: 4px solid var(--crimson);
+}
+.brand-header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.brand-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.brand-emblem {
+  width: 46px;
+  height: 46px;
+  background: var(--crimson);
+  color: var(--on-crimson);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rounded);
+  flex-shrink: 0;
+  border: 2px solid var(--on-primary);
+}
+.brand-title {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--display-size);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  color: var(--on-primary);
+}
+.brand-title strong { font-weight: 700; }
+.brand-sub {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-container);
+}
+.brand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.branch-badge {
+  background: var(--primary-mid);
+  border: 1px solid var(--outline);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.branch-badge-chubb {
+  background: var(--crimson);
+  border-color: var(--crimson-dark);
+  font-weight: 600;
+}
+
+/* Five Top Navigation Tabs */
+.top-nav-bar {
+  background: var(--surface-container-low);
+  border-bottom: var(--rule);
+}
+.top-nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-xs);
+}
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--on-surface-variant);
+  padding: var(--space-md) var(--space-md);
+  min-height: 48px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  white-space: nowrap;
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.tab-btn:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.tab-btn.is-active {
+  color: var(--primary);
+  font-weight: 700;
+  border-bottom: var(--indicator);
+  background: var(--background);
+}
+.tab-num {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  padding: 2px 6px;
+  border-radius: var(--rounded);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+.tab-btn.is-active .tab-num {
+  background: var(--crimson);
+  color: var(--on-crimson);
+}
+
+/* Main container */
+.page-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+.page-shell * { min-width: 0; }
+
+.tab-panel { display: none; }
+.tab-panel.is-active { display: block; }
+
+/* Section headers & Carbon layers */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: var(--headline-size);
+  font-weight: 300;
+  color: var(--primary);
+}
+.section-head h2 strong { font-weight: 700; }
+.label-mono {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--on-surface-variant);
+}
+
+.layer {
+  background: var(--surface-container-low);
+  padding: var(--space-lg);
+  border: var(--rule);
+  border-radius: var(--rounded);
+}
+.layer-accent-top {
+  border-top: 3px solid var(--primary);
+}
+.layer-crimson-top {
+  border-top: 3px solid var(--crimson);
+}
+
+/* Grid systems */
+.grid-2-asym {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.grid-2-even {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.kpi-tile {
+  background: var(--surface-container-low);
+  padding: var(--space-md);
+  border: var(--rule);
+  border-bottom: 3px solid var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.kpi-tile.kpi-crimson { border-bottom-color: var(--crimson); }
+.kpi-tile.kpi-green { border-bottom-color: var(--positive); }
+.kpi-tile.kpi-amber { border-bottom-color: var(--warning); }
+.kpi-value {
+  font-family: var(--font-label);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  font-weight: 500;
+  color: var(--on-surface);
+  line-height: 1.1;
+}
+.kpi-note {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Form controls */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface);
+  font-weight: 600;
+}
+.field-input, .field-select, .field-textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem var(--space-md);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-bottom: 2px solid var(--primary);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+}
+.field-select {
+  padding-right: 2rem;
+}
+.field-textarea {
+  min-height: 76px;
+  resize: vertical;
+  padding-top: var(--space-sm);
+}
+.field-input:focus-visible, .field-select:focus-visible, .field-textarea:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Chips / quick-select buttons */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.chip-btn {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--background);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.chip-btn:hover {
+  background: var(--surface-container-high);
+  border-color: var(--primary);
+}
+.chip-btn.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.chip-btn.chip-crimson.is-selected {
+  background: var(--crimson);
+  color: var(--on-crimson);
+  border-color: var(--crimson);
+}
+
+/* Action buttons */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+.btn {
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--rounded);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--crimson);
+  color: var(--on-crimson);
+}
+.btn-primary:hover { background: var(--crimson-dark); }
+.btn-navy {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-navy:hover { background: var(--primary-mid); }
+.btn-secondary {
+  background: var(--background);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.btn-secondary:hover { background: var(--primary-container); }
+.btn-ghost {
+  background: transparent;
+  color: var(--crimson);
+  border-color: var(--outline-variant);
+}
+.btn-ghost:hover { background: var(--crimson-soft); }
+.btn-sm {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8125rem;
+}
+
+/* Quantity Stepper */
+.qty-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: stretch;
+}
+.qty-stepper button {
+  min-height: 44px;
+  background: var(--surface-container-high);
+  border: 1px solid var(--outline-variant);
+  border-bottom: 2px solid var(--primary);
+  color: var(--on-surface);
+  font-weight: 700;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.qty-stepper button:hover { background: var(--primary-container); }
+.qty-stepper input {
+  text-align: center;
+  font-family: var(--font-label);
+  font-weight: 600;
+  border-left: 0;
+  border-right: 0;
+}
+
+/* Active Visit Banner (Tab 2) */
+.active-banner {
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: var(--space-md) var(--space-lg);
+  border-left: 6px solid var(--crimson);
+  border-radius: var(--rounded);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.active-banner-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  align-items: center;
+}
+.banner-kv-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-container);
+}
+.banner-kv-val {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--on-primary);
+}
+
+/* Status Badges */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--rounded);
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.status-ok { background: var(--positive-soft); color: var(--positive); }
+.status-warn { background: var(--warning-soft); color: var(--warning); }
+.status-fail { background: var(--crimson-soft); color: var(--crimson); }
+.status-info { background: var(--info-soft); color: var(--info); }
+
+/* Progress Bars */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded);
+  overflow: hidden;
+  display: flex;
+}
+.progress-fill-ok { background: var(--positive); height: 100%; }
+.progress-fill-warn { background: var(--warning); height: 100%; }
+.progress-fill-fail { background: var(--crimson); height: 100%; }
+
+/* Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: var(--rule);
+  background: var(--background);
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.data-table th {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 2px solid var(--primary);
+  white-space: nowrap;
+}
+.data-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--rule);
+  vertical-align: middle;
+}
+.data-table tbody tr:nth-child(even) { background: var(--surface-container-low); }
+.data-table tbody tr:hover { background: var(--primary-container); }
+.num-cell {
+  text-align: right;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Charts */
+.chart-box {
+  position: relative;
+  min-height: 260px;
+  width: 100%;
+}
+
+/* A4 Live Preview Sheet */
+.a4-preview-shell {
+  background: var(--surface-container-high);
+  padding: var(--space-lg);
+  border: var(--rule);
+  overflow-x: auto;
+}
+.a4-sheet {
+  background: var(--background);
+  color: var(--on-surface);
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-2);
+  border-top: 6px solid var(--primary);
+  border-bottom: 4px solid var(--crimson);
+  font-size: 0.875rem;
+}
+.a4-letterhead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+  border-bottom: 3px solid var(--crimson);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.a4-company-name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.01em;
+}
+.a4-collab {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--crimson);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.a4-branches {
+  font-size: 0.75rem;
+  color: var(--on-surface-variant);
+  line-height: 1.4;
+}
+.a4-doc-title {
+  background: var(--primary);
+  color: var(--on-primary);
+  padding: var(--space-sm) var(--space-md);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+.a4-section-title {
+  margin: var(--space-md) 0 var(--space-xs);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  border-bottom: 1px solid var(--outline-variant);
+  padding-bottom: 3px;
+}
+
+/* Inline feedback strip */
+.feedback-strip {
+  padding: var(--space-sm) var(--space-md);
+  border-left: 4px solid var(--primary);
+  background: var(--surface-container-low);
+  font-size: 0.875rem;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+.feedback-strip.is-visible { display: flex; }
+.feedback-strip.is-success { border-left-color: var(--positive); background: var(--positive-soft); color: var(--on-surface); }
+.feedback-strip.is-error { border-left-color: var(--crimson); background: var(--crimson-soft); color: var(--on-surface); }
+
+/* Mobile & Responsive */
+@media (max-width: 900px) {
+  .grid-2-asym, .grid-2-even { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .brand-header-inner, .top-nav-inner, .page-shell {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+  .a4-preview-shell { padding: var(--space-sm); }
+  .a4-sheet { padding: var(--space-md); }
+  .layer { padding: var(--space-md); }
+  .tab-btn { padding: var(--space-sm) var(--space-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="brand-header">
+  <div class="brand-header-inner">
+    <div class="brand-id">
+      <div class="brand-emblem" aria-hidden="true">
+        <i data-lucide="flame" style="width:26px;height:26px;"></i>
+      </div>
+      <div>
+        <h1 class="brand-title"><strong>ADALET</strong> FIRE ENGINEERS (PVT) LTD</h1>
+        <p class="brand-sub">Harare &amp; Bulawayo Branches · Authorized Chubb Fire (SA) Distributor · Zimbabwe</p>
+      </div>
+    </div>
+    <div class="brand-meta">
+      <span class="branch-badge branch-badge-chubb">
+        <i data-lucide="shield-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+        SABS / FPAZ / Harare Fire Brigade Accredited
+      </span>
+      <span class="branch-badge" id="header-live-counter">0 Units Logged</span>
+    </div>
+  </div>
+</header>
+
+<nav class="top-nav-bar" aria-label="Primary Field Operations Navigation">
+  <div class="top-nav-inner">
+    <button type="button" class="tab-btn is-active" id="tab-btn-1" onclick="switchTab(1)">
+      <span class="tab-num">01</span>
+      <i data-lucide="clipboard-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+      Visit Setup
+    </button>
+    <button type="button" class="tab-btn" id="tab-btn-2" onclick="switchTab(2)">
+      <span class="tab-num">02</span>
+      <i data-lucide="wrench" style="width:16px;height:16px;" aria-hidden="true"></i>
+      Log Equipment
+    </button>
+    <button type="button" class="tab-btn" id="tab-btn-3" onclick="switchTab(3)">
+      <span class="tab-num">03</span>
+      <i data-lucide="file-text" style="width:16px;height:16px;" aria-hidden="true"></i>
+      Client Summary
+    </button>
+    <button type="button" class="tab-btn" id="tab-btn-4" onclick="switchTab(4)">
+      <span class="tab-num">04</span>
+      <i data-lucide="bar-chart-3" style="width:16px;height:16px;" aria-hidden="true"></i>
+      Adalet Fire Engineers Dashboard
+    </button>
+    <button type="button" class="tab-btn" id="tab-btn-5" onclick="switchTab(5)">
+      <span class="tab-num">05</span>
+      <i data-lucide="receipt" style="width:16px;height:16px;" aria-hidden="true"></i>
+      Quotations
+    </button>
+  </div>
+</nav>
+
+<main class="page-shell">
+
+  <!-- ==================== TAB 1: VISIT SETUP ==================== -->
+  <section id="tab-panel-1" class="tab-panel is-active" aria-label="Visit Setup">
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Field Mobilisation &amp; Site Registry</div>
+        <h2><strong>Visit Setup</strong> — Client, Address &amp; Floor Configuration</h2>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-baseline" onclick="handleResetBaseline(this)">
+          <i data-lucide="rotate-ccw" style="width:15px;height:15px;" aria-hidden="true"></i>
+          Clear Clients &amp; Logs
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2-asym">
+      <div class="layer layer-crimson-top">
+        <div class="field-group" style="margin-bottom: var(--space-md);">
+          <span class="field-label">Recent Clients</span>
+          <div class="chip-row" id="quick-client-chips"></div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="setup-client-select">Select from Your Client Base</label>
+            <select id="setup-client-select" class="field-select" onchange="onSelectClientFromBase(this.value)"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="setup-client-input">Client Name (or Type New Client)</label>
+            <input type="text" id="setup-client-input" class="field-input" placeholder="e.g., OK Supermarket" oninput="onClientNameTyped(this.value)">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="setup-client-address">Current Address (Saves to Live Dataset &amp; Populates Reports / PDFs)</label>
+            <input type="text" id="setup-client-address" class="field-input" placeholder="Street, Industrial Site / Suburb, City">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="setup-visit-date">Visit Date</label>
+            <input type="date" id="setup-visit-date" class="field-input">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="setup-work-type">Type of Work</label>
+            <select id="setup-work-type" class="field-select">
+              <option value="Servicing Fire Extinguisher">Servicing Fire Extinguisher</option>
+              <option value="Water Testing Hose Reels">Water Testing Hose Reels</option>
+              <option value="Inspection">Inspection</option>
+              <option value="Repair">Repair</option>
+              <option value="Installation">Installation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-lg);">
+          <div class="field-group">
+            <label class="field-label" for="setup-default-location">Default Location / Floor (Up to 10 Floors)</label>
+            <select id="setup-default-location" class="field-select" onchange="toggleCustomLocation('setup')">
+              <option value="Basement">Basement</option>
+              <option value="Ground Floor" selected>Ground Floor</option>
+              <option value="1st Floor">1st Floor</option>
+              <option value="2nd Floor">2nd Floor</option>
+              <option value="3rd Floor">3rd Floor</option>
+              <option value="4th Floor">4th Floor</option>
+              <option value="5th Floor">5th Floor</option>
+              <option value="6th Floor">6th Floor</option>
+              <option value="7th Floor">7th Floor</option>
+              <option value="8th Floor">8th Floor</option>
+              <option value="9th Floor">9th Floor</option>
+              <option value="10th Floor">10th Floor</option>
+              <option value="Roof / Plant Room">Roof / Plant Room</option>
+              <option value="Kitchen">Kitchen</option>
+              <option value="Warehouse">Warehouse</option>
+              <option value="External Yard">External Yard</option>
+              <option value="Custom">Custom Location…</option>
+            </select>
+          </div>
+          <div class="field-group" id="setup-custom-loc-wrap" style="display:none;">
+            <label class="field-label" for="setup-custom-location">Custom Location Name</label>
+            <input type="text" id="setup-custom-location" class="field-input" placeholder="e.g., ATM Room, Server Room, Switchgear Bay">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="setup-branch">Servicing Branch</label>
+            <select id="setup-branch" class="field-select">
+              <option value="Bulawayo Branch">Bulawayo Branch (Belmont)</option>
+              <option value="Harare Branch">Harare Branch (Workington)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="setActiveVisitAndGo()">
+            <i data-lucide="arrow-right-circle" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Set Active Visit &amp; Go to Item Logger
+          </button>
+          <button type="button" class="btn btn-navy" onclick="saveClientAddressOnly()">
+            <i data-lucide="save" style="width:16px;height:16px;" aria-hidden="true"></i>
+            Save Client &amp; Address
+          </button>
+        </div>
+        <div id="setup-feedback" class="feedback-strip" role="status"></div>
+
+        <div style="border-top: var(--rule); margin-top: var(--space-lg); padding-top: var(--space-md);">
+          <div class="label-mono">Client Contact List</div>
+          <h3 id="contacts-title" style="margin:0 0 var(--space-xs); color: var(--primary);">Contacts</h3>
+          <p style="margin:0 0 var(--space-md); font-size:0.875rem; color: var(--on-surface-variant);">Save the people you deal with at the client selected above: names, phone numbers and emails. They are stored on this device with the client.</p>
+          <div class="form-grid" style="margin-bottom: var(--space-sm);">
+            <div class="field-group"><label class="field-label" for="contact-name">Contact Name</label><input type="text" id="contact-name" class="field-input" placeholder="e.g., Mr Moyo"></div>
+            <div class="field-group"><label class="field-label" for="contact-role">Role / Department (optional)</label><input type="text" id="contact-role" class="field-input" placeholder="e.g., Procurement"></div>
+            <div class="field-group"><label class="field-label" for="contact-phone">Phone Number</label><input type="tel" id="contact-phone" class="field-input" inputmode="tel" placeholder="e.g., 0772 000 000"></div>
+            <div class="field-group"><label class="field-label" for="contact-email">Email</label><input type="email" id="contact-email" class="field-input" inputmode="email" autocapitalize="off" placeholder="name@company.com"></div>
+          </div>
+          <div class="btn-row" style="margin-bottom: var(--space-sm);">
+            <button type="button" class="btn btn-navy" id="contact-save-btn" onclick="saveContact()">Add Contact</button>
+            <button type="button" class="btn btn-ghost" id="contact-cancel-btn" style="display:none;" onclick="cancelContactEdit()">Cancel Edit</button>
+          </div>
+          <div id="contact-feedback" class="feedback-strip" role="status"></div>
+          <div id="contact-list" style="display:flex; flex-direction:column; gap: var(--space-xs);"></div>
+        </div>
+      </div>
+
+      <aside class="layer layer-accent-top">
+        <div class="label-mono" style="margin-bottom: var(--space-xs);">Live Client Directory &amp; Portfolio</div>
+        <h3 style="margin:0 0 var(--space-sm); font-size: var(--subhead-size); color: var(--primary);">Active Directory Status</h3>
+        <p style="margin:0 0 var(--space-md); font-size:0.875rem; color: var(--on-surface-variant);">
+          Your client base starts empty. Type a client name and address, then tap Save Client to add it. Clients and addresses are saved on this device and appear across all tabs.
+        </p>
+        <div class="field-group" style="margin-bottom: var(--space-sm);">
+          <label class="field-label" for="directory-search">Search Client Directory</label>
+          <input type="text" id="directory-search" class="field-input" placeholder="Filter by client, contact, or address…" oninput="renderClientDirectory()">
+        </div>
+        <div class="table-wrap" style="max-height: 360px; overflow-y: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Address / Contact</th>
+                <th class="num-cell">Units</th>
+              </tr>
+            </thead>
+            <tbody id="directory-tbody"></tbody>
+          </table>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LOG EQUIPMENT ==================== -->
+  <section id="tab-panel-2" class="tab-panel" aria-label="Log Equipment">
+    <div class="active-banner">
+      <div class="active-banner-details">
+        <div>
+          <div class="banner-kv-label">Active Client &amp; Address</div>
+          <div class="banner-kv-val" id="banner-client">—</div>
+          <div style="font-size:0.8125rem; color: var(--primary-container);" id="banner-address">—</div>
+        </div>
+        <div>
+          <div class="banner-kv-label">Visit Date</div>
+          <div class="banner-kv-val" id="banner-date">—</div>
+        </div>
+        <div>
+          <div class="banner-kv-label">Type of Work</div>
+          <div class="banner-kv-val" id="banner-work">—</div>
+        </div>
+        <div>
+          <div class="banner-kv-label">Client Total Logged</div>
+          <div class="banner-kv-val" id="banner-total-units">0 units</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab(1)">
+        <i data-lucide="edit-3" style="width:15px;height:15px;" aria-hidden="true"></i>
+        Change Visit Setup
+      </button>
+    </div>
+
+    <div class="grid-2-asym">
+      <div class="layer layer-crimson-top">
+        <div class="section-head" style="margin-bottom: var(--space-md);">
+          <div>
+            <div class="label-mono">Rapid On-Site Field Logger</div>
+            <h2><strong>Log Equipment</strong> Item</h2>
+          </div>
+          <span class="label-mono" id="log-session-badge">0 entries in view</span>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="log-location">Location / Floor (Editable Between Floors)</label>
+            <select id="log-location" class="field-select" onchange="toggleCustomLocation('log')">
+              <option value="Basement">Basement</option>
+              <option value="Ground Floor">Ground Floor</option>
+              <option value="1st Floor">1st Floor</option>
+              <option value="2nd Floor">2nd Floor</option>
+              <option value="3rd Floor">3rd Floor</option>
+              <option value="4th Floor">4th Floor</option>
+              <option value="5th Floor">5th Floor</option>
+              <option value="6th Floor">6th Floor</option>
+              <option value="7th Floor">7th Floor</option>
+              <option value="8th Floor">8th Floor</option>
+              <option value="9th Floor">9th Floor</option>
+              <option value="10th Floor">10th Floor</option>
+              <option value="Roof / Plant Room">Roof / Plant Room</option>
+              <option value="Kitchen">Kitchen</option>
+              <option value="Warehouse">Warehouse</option>
+              <option value="External Yard">External Yard</option>
+              <option value="Custom">Custom Location…</option>
+            </select>
+          </div>
+          <div class="field-group" id="log-custom-loc-wrap" style="display:none;">
+            <label class="field-label" for="log-custom-location">Custom Location</label>
+            <input type="text" id="log-custom-location" class="field-input" placeholder="e.g., ATM Room / Sub-station">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="log-equipment">Equipment Type &amp; Size</label>
+            <select id="log-equipment" class="field-select" onchange="toggleCustomEquipment()">
+              <optgroup label="Dry Chemical Powder (DCP) — Blue">
+                <option value="1kg DCP">1kg DCP</option>
+                <option value="2kg DCP">2kg DCP</option>
+                <option value="3kg DCP">3kg DCP</option>
+                <option value="4.5kg DCP">4.5kg DCP</option>
+                <option value="6kg DCP">6kg DCP</option>
+                <option value="9kg DCP" selected>9kg DCP</option>
+                <option value="50kg DCP Mobile">50kg DCP Mobile</option>
+              </optgroup>
+              <optgroup label="Water &amp; Foam (AFFF)">
+                <option value="9L Water">9L Water</option>
+                <option value="9L Foam (AFFF)">9L Foam (AFFF)</option>
+                <option value="45L Foam Mobile">45L Foam Mobile</option>
+              </optgroup>
+              <optgroup label="Carbon Dioxide (CO2) — Black">
+                <option value="2.27kg CO2">2.27kg CO2</option>
+                <option value="4.5kg CO2">4.5kg CO2</option>
+                <option value="5kg CO2">5kg CO2</option>
+                <option value="6.8kg CO2">6.8kg CO2</option>
+                <option value="CO2">CO2 (Standard)</option>
+              </optgroup>
+              <optgroup label="Hose Reels, Hydrants &amp; Pipework">
+                <option value="Hose Reel">Hose Reel (30m)</option>
+                <option value="Hose Reel Drum">Hose Reel Drum</option>
+                <option value="Hose Reel Nozzle">Hose Reel Nozzle</option>
+                <option value="Hose Reel Tubing">Hose Reel Tubing</option>
+                <option value="Fire Hydrant">Fire Hydrant</option>
+                <option value="80mm Fire Hydrant (Flanged)">80mm Fire Hydrant (Flanged)</option>
+                <option value="75mm CI Valve (Socketed)">75mm CI Valve (Socketed)</option>
+                <option value="75mm CI Tee (Flanged)">75mm CI Tee (Flanged)</option>
+                <option value="75mm CI Tee (Socketed)">75mm CI Tee (Socketed)</option>
+                <option value="72-85mm VJ Coupling">72-85mm VJ Coupling</option>
+                <option value="Initial Control Valve (ICV)">Initial Control Valve (ICV)</option>
+                <option value="Branch Pipe">Branch Pipe</option>
+              </optgroup>
+              <optgroup label="Alarms, Sprinklers &amp; Safety Accessories">
+                <option value="Fire Blanket">Fire Blanket</option>
+                <option value="Fire Alarm Panel">Fire Alarm Panel</option>
+                <option value="Smoke / Heat Detector">Smoke / Heat Detector</option>
+                <option value="Manual Call Point">Manual Call Point</option>
+                <option value="Sprinkler System / Heads">Sprinkler System / Heads</option>
+                <option value="Extinguisher Cabinet">Extinguisher Cabinet</option>
+                <option value="Fire Point / Exit Sign">Fire Point / Exit Sign</option>
+                <option value="Custom">Custom Equipment…</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field-group" id="log-custom-equip-wrap" style="display:none;">
+            <label class="field-label" for="log-custom-equipment">Custom Equipment Name</label>
+            <input type="text" id="log-custom-equipment" class="field-input" placeholder="e.g., FM-200 Cylinder / Fire Door">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="log-qty">Quantity</label>
+            <div class="qty-stepper">
+              <button type="button" aria-label="Decrease quantity" onclick="adjustLogQty(-1)">−</button>
+              <input type="number" id="log-qty" class="field-input" value="1" min="1" max="999">
+              <button type="button" aria-label="Increase quantity" onclick="adjustLogQty(1)">+</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="log-condition">Condition / Test Result</label>
+            <select id="log-condition" class="field-select">
+              <option value="Normal Pressure / OK">Normal Pressure / OK</option>
+              <option value="Serviced" selected>Serviced</option>
+              <option value="Refilled">Refilled</option>
+              <option value="Water Test Pass">Water Test Pass</option>
+              <option value="Low Pressure">Low Pressure</option>
+              <option value="Water Test Fail">Water Test Fail</option>
+              <option value="Damaged / Condemned">Damaged / Condemned</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="log-remarks">Remarks / Findings (Optional)</label>
+            <input type="text" id="log-remarks" class="field-input" placeholder="e.g., Corroded base, repacked gland, needs refill">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="addLogItem()">
+            <i data-lucide="plus-circle" style="width:18px;height:18px;" aria-hidden="true"></i>
+            Add Item
+          </button>
+          <button type="button" class="btn btn-navy" onclick="stepFloorUp()">
+            <i data-lucide="arrow-up" style="width:16px;height:16px;" aria-hidden="true"></i>
+            Next Floor Up
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="switchTab(3)">
+            <i data-lucide="file-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+            View Client Report
+          </button>
+        </div>
+        <div id="log-feedback" class="feedback-strip" role="status"></div>
+      </div>
+
+      <div class="layer layer-accent-top">
+        <div class="label-mono">Live Active-Client Totals</div>
+        <h3 style="margin:0 0 var(--space-md); color: var(--primary);">Condition &amp; Unit Snapshot</h3>
+        <div id="log-live-snapshot" class="kpi-grid" style="grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: var(--space-md);"></div>
+        <div class="label-mono" style="margin-bottom: var(--space-xs);">Serviceability Distribution</div>
+        <div class="progress-track" id="log-live-bar" style="margin-bottom: var(--space-sm);"></div>
+        <p id="log-live-bar-caption" style="margin:0; font-size:0.8125rem; color: var(--on-surface-variant);"></p>
+      </div>
+    </div>
+
+    <div style="margin-top: var(--space-lg);">
+      <div class="section-head">
+        <div>
+          <div class="label-mono">Logged Items for Active Client</div>
+          <h2><strong>Equipment Register</strong> — <span id="log-table-client-title">—</span></h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="chip-btn is-selected" id="filter-log-all-btn" onclick="setLogFeedScope('all')">All Dates</button>
+          <button type="button" class="chip-btn" id="filter-log-date-btn" onclick="setLogFeedScope('visit')">Active Date Only</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Location / Floor</th>
+              <th>Equipment &amp; Size</th>
+              <th class="num-cell">Qty</th>
+              <th>Work Type</th>
+              <th>Condition</th>
+              <th>Remarks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="log-feed-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: CLIENT SUMMARY & INSPECTION REPORT ==================== -->
+  <section id="tab-panel-3" class="tab-panel" aria-label="Client Summary">
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Client Serviceability &amp; Annual Fire Report Generator</div>
+        <h2><strong>Client Summary</strong> &amp; Live A4 Inspection Report</h2>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" onclick="copyClientSummary()">
+          <i data-lucide="copy" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Copy Client Summary
+        </button>
+        <button type="button" class="btn btn-primary" onclick="downloadClientReportPDF()">
+          <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Download Inspection Report (.pdf)
+        </button>
+      </div>
+    </div>
+
+    <div class="layer" style="margin-bottom: var(--space-lg);">
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="summary-client-select">Select Client</label>
+          <select id="summary-client-select" class="field-select" onchange="onSummaryClientChange(this.value)"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="summary-client-address">Client Current Address (Synced Across Reports &amp; Quotes)</label>
+          <input type="text" id="summary-client-address" class="field-input" onchange="updateSummaryAddress(this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="summary-inspector">Prepared By (Technician / Engineer)</label>
+          <input type="text" id="summary-inspector" class="field-input" value="Adalet Fire Engineers Field Team" oninput="renderClientSummary()">
+        </div>
+      </div>
+      <div id="summary-feedback" class="feedback-strip" role="status"></div>
+    </div>
+
+    <div class="kpi-grid" id="summary-kpis"></div>
+
+    <div class="layer" style="margin-bottom: var(--space-lg);">
+      <div class="label-mono" style="margin-bottom: var(--space-xs);">Compliance &amp; Serviceability Gauge</div>
+      <div class="progress-track" id="summary-compliance-bar" style="height:14px; margin-bottom: var(--space-xs);"></div>
+      <div id="summary-compliance-legend" style="font-size:0.8125rem; color: var(--on-surface-variant);"></div>
+    </div>
+
+    <div class="grid-2-even" style="margin-bottom: var(--space-lg);">
+      <div class="layer">
+        <div class="label-mono">Chart 01 · Condition Breakdown</div>
+        <h3 style="margin:0 0 var(--space-sm); color: var(--primary);">Units by Condition Status</h3>
+        <div class="chart-box" style="min-height:260px;"><canvas id="chart-client-condition"></canvas></div>
+      </div>
+      <div class="layer">
+        <div class="label-mono">Chart 02 · Equipment Mix</div>
+        <h3 style="margin:0 0 var(--space-sm); color: var(--primary);">Units by Equipment Type &amp; Size</h3>
+        <div class="chart-box" style="min-height:260px;"><canvas id="chart-client-equip"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2-even" style="margin-bottom: var(--space-lg);">
+      <div>
+        <div class="section-head" style="margin-bottom: var(--space-sm);">
+          <h3 style="margin:0; font-size: var(--subhead-size); color: var(--primary);">Rollup by Equipment Type &amp; Condition</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Equipment &amp; Size</th>
+                <th class="num-cell">Serviceable / OK / Pass</th>
+                <th class="num-cell">Low Press. / Fail</th>
+                <th class="num-cell">Condemned</th>
+                <th class="num-cell">Total</th>
+              </tr>
+            </thead>
+            <tbody id="summary-rollup-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="section-head" style="margin-bottom: var(--space-sm);">
+          <h3 style="margin:0; font-size: var(--subhead-size); color: var(--primary);">Location / Floor &amp; Date Breakdown</h3>
+        </div>
+        <div class="table-wrap" style="max-height: 360px; overflow-y: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Location / Floor</th>
+                <th>Equipment</th>
+                <th class="num-cell">Qty</th>
+                <th>Condition</th>
+              </tr>
+            </thead>
+            <tbody id="summary-location-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Live A4 Fire Inspection Report Document Preview (Modeled on Annual Fire Report)</div>
+        <h2><strong>A4 Inspection Report</strong> Preview</h2>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="downloadClientReportPDF()">
+        <i data-lucide="file-down" style="width:16px;height:16px;" aria-hidden="true"></i>
+        Download Inspection Report (.pdf)
+      </button>
+    </div>
+    <div class="a4-preview-shell">
+      <div class="a4-sheet" id="a4-report-preview"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: ADALET FIRE ENGINEERS DASHBOARD ==================== -->
+  <section id="tab-panel-4" class="tab-panel" aria-label="Adalet Fire Engineers Dashboard">
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Portfolio Operations Intelligence</div>
+        <h2><strong>Adalet Fire Engineers Dashboard</strong> — Multi-Site Field Overview</h2>
+      </div>
+      <div class="btn-row" style="flex-direction:column; align-items:stretch;">
+        <button type="button" class="btn btn-secondary" onclick="copyPeriodReport()">
+          <i data-lucide="copy" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Copy Period Report
+        </button>
+        <button type="button" class="btn btn-primary" onclick="downloadPeriodReportPDF()">
+          <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Download PDF Report
+        </button>
+      </div>
+    </div>
+
+    <div class="layer layer-accent-top" style="margin-bottom: var(--space-lg);">
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="dash-client-filter">Filter by Client Name</label>
+          <select id="dash-client-filter" class="field-select" onchange="renderDashboard()">
+            <option value="__ALL__">All Clients</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dash-period-mode">Period Filter</label>
+          <select id="dash-period-mode" class="field-select" onchange="onDashPeriodModeChange()">
+            <option value="all" selected>All Time</option>
+            <option value="month">By Month</option>
+            <option value="custom">Custom Date Range</option>
+          </select>
+        </div>
+        <div class="field-group" id="dash-month-wrap" style="display:none;">
+          <label class="field-label" for="dash-month-input">Select Month</label>
+          <input type="month" id="dash-month-input" class="field-input" value="2026-12" onchange="renderDashboard()">
+        </div>
+        <div class="field-group" id="dash-start-wrap" style="display:none;">
+          <label class="field-label" for="dash-start-date">From Date</label>
+          <input type="date" id="dash-start-date" class="field-input" value="2026-10-01" onchange="renderDashboard()">
+        </div>
+        <div class="field-group" id="dash-end-wrap" style="display:none;">
+          <label class="field-label" for="dash-end-date">To Date</label>
+          <input type="date" id="dash-end-date" class="field-input" value="2026-12-31" onchange="renderDashboard()">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dash-search-text">Quick Text Search</label>
+          <input type="text" id="dash-search-text" class="field-input" placeholder="Search company or address…" oninput="renderDashboard()">
+        </div>
+      </div>
+      <div id="dash-feedback" class="feedback-strip" role="status"></div>
+    </div>
+
+    <div class="kpi-grid" id="dash-kpis"></div>
+
+    <div class="grid-2-even" style="margin-bottom: var(--space-lg);">
+      <div class="layer">
+        <div class="label-mono">Portfolio Visual 01 · Top Serviced Companies</div>
+        <h3 style="margin:0 0 var(--space-sm); color: var(--primary);">Units Logged per Company (Selected Period)</h3>
+        <div class="chart-box" style="min-height:280px;"><canvas id="chart-dash-companies"></canvas></div>
+      </div>
+      <div class="layer">
+        <div class="label-mono">Portfolio Visual 02 · Fleet Condition Split</div>
+        <h3 style="margin:0 0 var(--space-sm); color: var(--primary);">Portfolio Condition Breakdown</h3>
+        <div class="chart-box" style="min-height:280px;"><canvas id="chart-dash-conditions"></canvas></div>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-bottom: var(--space-sm);">
+      <div>
+        <div class="label-mono">Serviced Companies Register</div>
+        <h2><strong>Portfolio Breakdown</strong> by Client</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Company / Property</th>
+            <th>Current Address</th>
+            <th class="num-cell">Total Items</th>
+            <th>Condition Breakdown</th>
+            <th>Date Range</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody id="dash-companies-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: QUOTATIONS ==================== -->
+  <section id="tab-panel-5" class="tab-panel" aria-label="Quotations">
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Formal USD Commercial Quotation Generator</div>
+        <h2><strong>Quotations</strong> — On-Site Pricing &amp; Direct PDF Export</h2>
+      </div>
+      <div class="btn-row">
+        
+        <button type="button" class="btn btn-navy" onclick="pullDefectiveFromClient()">
+          <i data-lucide="sparkles" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Import Client Defective / Required Items
+        </button>
+        <button type="button" class="btn btn-primary" onclick="downloadQuotationPDF()">
+          <i data-lucide="download" style="width:16px;height:16px;" aria-hidden="true"></i>
+          Download Quotation (.pdf)
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2-asym" style="margin-bottom: var(--space-lg);">
+      <div class="layer layer-crimson-top">
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="quote-client-select">Client</label>
+            <select id="quote-client-select" class="field-select" onchange="onQuoteClientChange(this.value)"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-date">Quotation Date</label>
+            <input type="date" id="quote-date" class="field-input" oninput="renderQuotation()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-ref">Quotation Reference</label>
+            <input type="text" id="quote-ref" class="field-input" value="AFE-Q-2026-1030" oninput="renderQuotation()">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="quote-client-address">Client Current Address (Editable &amp; Synced)</label>
+            <input type="text" id="quote-client-address" class="field-input" oninput="onQuoteAddressInput(this.value)">
+          </div>
+          <div class="field-group" style="grid-column: 1 / -1;">
+            <label class="field-label" for="quote-subject">RE: Subject Line</label>
+            <input type="text" id="quote-subject" class="field-input" value="SERVICE & SUPPLY OF FIRE FIGHTING EQUIPMENT" oninput="renderQuotation()">
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="quote-discount-pct">Discount (%)</label>
+            <input type="number" id="quote-discount-pct" class="field-input" value="0" min="0" max="100" step="0.5" oninput="renderQuotation()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-vat-pct">VAT (%)</label>
+            <input type="number" id="quote-vat-pct" class="field-input" value="15.5" min="0" max="50" step="0.5" oninput="renderQuotation()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-bank-account">Preferred USD Bank Account</label>
+            <select id="quote-bank-account" class="field-select" onchange="onBankChoiceChange(this.value)"></select>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-bottom: var(--space-sm);">
+          <h3 style="margin:0; font-size: var(--subhead-size); color: var(--primary);">Add Quotation Line Item</h3>
+        </div>
+        <div class="form-grid" style="margin-bottom: var(--space-sm);">
+          <div class="field-group">
+            <label class="field-label" for="quote-new-desc">Description of Item / Service</label>
+            <input type="text" id="quote-new-desc" class="field-input" placeholder="e.g., 9kg DCP Fire Extinguisher (Chubb SABS)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-new-qty">Quantity</label>
+            <input type="number" id="quote-new-qty" class="field-input" value="1" min="1">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="quote-new-price">Unit Price (USD)</label>
+            <input type="number" id="quote-new-price" class="field-input" value="85.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="btn btn-navy" onclick="addQuotationLine()">
+            <i data-lucide="plus" style="width:16px;height:16px;" aria-hidden="true"></i>
+            Add Line Item
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearQuotationLines(this)">Clear Items</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="num-cell">Qty</th>
+                <th class="num-cell">Unit USD</th>
+                <th class="num-cell">Total USD</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="quote-lines-tbody"></tbody>
+          </table>
+        </div>
+        <div id="quote-feedback" class="feedback-strip" role="status"></div>
+      </div>
+
+      <div class="layer layer-accent-top">
+        <div class="label-mono">Live USD Pricing Summary</div>
+        <h3 style="margin:0 0 var(--space-md); color: var(--primary);">Quotation Totals</h3>
+        <div id="quote-totals-summary" style="display:flex; flex-direction:column; gap: var(--space-sm);"></div>
+      </div>
+    </div>
+
+    <div class="layer layer-accent-top" style="margin-bottom: var(--space-lg);">
+      <div class="label-mono">Company Banking Details</div>
+      <h3 style="margin:0 0 var(--space-xs); color: var(--primary);">Bank Accounts for Quotations</h3>
+      <p style="margin:0 0 var(--space-md); font-size:0.875rem; color: var(--on-surface-variant);">Add your company bank accounts once. Choose which to show on each quotation using the Preferred USD Bank Account selector above. These details are saved on this device only.</p>
+      <div class="form-grid" style="margin-bottom: var(--space-sm);">
+        <div class="field-group"><label class="field-label" for="bank-name">Bank Name</label><input type="text" id="bank-name" class="field-input" placeholder="e.g., First Capital Bank"></div>
+        <div class="field-group"><label class="field-label" for="bank-acct-name">Account Name</label><input type="text" id="bank-acct-name" class="field-input" placeholder="e.g., Adalet Trading (Pvt) Ltd"></div>
+        <div class="field-group"><label class="field-label" for="bank-branch">Branch</label><input type="text" id="bank-branch" class="field-input" placeholder="e.g., Harare"></div>
+        <div class="field-group"><label class="field-label" for="bank-acct-no">Account Number</label><input type="text" id="bank-acct-no" class="field-input" inputmode="numeric" autocomplete="off" placeholder="Account number"></div>
+        <div class="field-group"><label class="field-label" for="bank-acct-type">Account Type / Currency (optional)</label><input type="text" id="bank-acct-type" class="field-input" placeholder="e.g., USD Nostro"></div>
+      </div>
+      <div class="btn-row" style="margin-bottom: var(--space-sm);">
+        <button type="button" class="btn btn-navy" onclick="addBankAccount()">Add Bank Account</button>
+      </div>
+      <div id="bank-feedback" class="feedback-strip" role="status"></div>
+      <div id="bank-list" style="display:flex; flex-direction:column; gap: var(--space-xs);"></div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <div class="label-mono">Live A4 Formal Quotation Document Preview</div>
+        <h2><strong>A4 Quotation</strong> Preview</h2>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="downloadQuotationPDF()">
+        <i data-lucide="file-down" style="width:16px;height:16px;" aria-hidden="true"></i>
+        Download Quotation (.pdf)
+      </button>
+    </div>
+    <div class="a4-preview-shell">
+      <div class="a4-sheet" id="a4-quote-preview"></div>
+    </div>
+  </section>
+
+</main>
+
+<api-shim></api-shim>
+
+<script>
+// ==================== SOURCE-GROUNDED BASELINE DATASET ====================
+const FLOORS = [
+  `Basement`, `Ground Floor`, `1st Floor`, `2nd Floor`, `3rd Floor`,
+  `4th Floor`, `5th Floor`, `6th Floor`, `7th Floor`, `8th Floor`,
+  `9th Floor`, `10th Floor`, `Roof / Plant Room`, `Kitchen`, `Warehouse`, `External Yard`
+];
+
+const TODAY = new Date().toISOString().slice(0, 10);
+const INITIAL_CLIENTS = [];
+
+const INITIAL_LOGS = [];
+
+const INITIAL_ASPHALT_QUOTATION_LINES = [];
+
+// ==================== APPLICATION STATE ====================
+let appState = {
+  clients: [],
+  logs: [],
+  banks: [],
+  activeVisit: {
+    client: ``,
+    address: ``,
+    date: TODAY,
+    workType: `Servicing Fire Extinguisher`,
+    defaultLocation: `Ground Floor`,
+    branch: `Bulawayo Branch`
+  },
+  summaryClient: ``,
+  logFeedScope: `all`,
+  quotation: {
+    client: ``,
+    address: ``,
+    date: TODAY,
+    ref: `AFE-Q-${TODAY.slice(0, 4)}-${TODAY.slice(5, 7)}${TODAY.slice(8, 10)}`,
+    subject: `SERVICE OF FIRE FIGHTING EQUIPMENT`,
+    discountPct: 0,
+    vatPct: 15.5,
+    bankChoice: `__all__`,
+    lines: []
+  }
+};
+
+let chartInstances = {
+  clientCond: null,
+  clientEquip: null,
+  dashComp: null,
+  dashCond: null
+};
+
+// ==================== PERSISTENCE SHIM ====================
+async function saveState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+      await window.notebookAppApi.setAppState(appState);
+    } else {
+      try { localStorage.setItem(`adalet_app_state_v1`, JSON.stringify(appState)); } catch (e2) {}
+    }
+  } catch (e) {
+    // Non-fatal in preview
+  }
+}
+
+async function loadState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && Array.isArray(saved.clients) && Array.isArray(saved.logs)) {
+        appState = saved;
+      }
+      if (!Array.isArray(appState.banks)) appState.banks = [];
+    } else {
+      try {
+        const raw = localStorage.getItem(`adalet_app_state_v1`);
+        const saved = raw ? JSON.parse(raw) : null;
+        if (saved && Array.isArray(saved.clients) && Array.isArray(saved.logs)) appState = saved;
+        if (!Array.isArray(appState.banks)) appState.banks = [];
+      } catch (e2) {}
+    }
+  } catch (e) {
+    // Keep defaults
+  }
+}
+
+// ==================== HELPERS ====================
+function escHtml(str) {
+  return String(str || ``)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function getConditionGroup(cond) {
+  if (cond === `Normal Pressure / OK` || cond === `Serviced` || cond === `Refilled` || cond === `Water Test Pass`) return `pass`;
+  if (cond === `Low Pressure` || cond === `Water Test Fail`) return `warn`;
+  return `fail`;
+}
+
+function getConditionBadgeHtml(cond) {
+  const grp = getConditionGroup(cond);
+  const cls = grp === `pass` ? `status-ok` : (grp === `warn` ? `status-warn` : `status-fail`);
+  return `<span class="status-pill ${cls}">${escHtml(cond)}</span>`;
+}
+
+function getClientObj(name) {
+  return appState.clients.find(c => c.name.toLowerCase() === String(name || ``).trim().toLowerCase());
+}
+
+function upsertClientAddress(name, address, branch) {
+  const cleanName = String(name || ``).trim();
+  if (!cleanName) return;
+  const cleanAddr = String(address || ``).trim();
+  const existing = getClientObj(cleanName);
+  if (existing) {
+    if (cleanAddr) existing.address = cleanAddr;
+    if (branch) existing.branch = branch;
+  } else {
+    appState.clients.unshift({
+      name: cleanName,
+      address: cleanAddr || `Address pending update`,
+      contact: `Field Entry`,
+      contacts: [],
+      branch: branch || `Bulawayo Branch`
+    });
+  }
+}
+
+function showFeedback(elId, msg, type) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `feedback-strip is-visible ${type === `error` ? `is-error` : `is-success`}`;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.classList.remove(`is-visible`); }, 5000);
+}
+
+function formatUsd(num) {
+  return `$${Number(num || 0).toLocaleString(`en-US`, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function copyTextFallback(text, feedbackId) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showFeedback(feedbackId, `Summary copied to clipboard.`, `success`);
+    }).catch(() => {
+      legacyCopy(text, feedbackId);
+    });
+  } else {
+    legacyCopy(text, feedbackId);
+  }
+}
+
+function legacyCopy(text, feedbackId) {
+  const ta = document.createElement(`textarea`);
+  ta.value = text;
+  ta.style.position = `fixed`;
+  ta.style.left = `-9999px`;
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand(`copy`);
+    showFeedback(feedbackId, `Summary copied to clipboard.`, `success`);
+  } catch (e) {
+    showFeedback(feedbackId, `Clipboard copy blocked by browser; use the Download PDF Report button instead.`, `error`);
+  }
+  document.body.removeChild(ta);
+}
+
+// ==================== TAB NAVIGATION ====================
+function switchTab(tabNum) {
+  for (let i = 1; i <= 5; i++) {
+    const btn = document.getElementById(`tab-btn-${i}`);
+    const panel = document.getElementById(`tab-panel-${i}`);
+    if (btn) btn.classList.toggle(`is-active`, i === tabNum);
+    if (panel) panel.classList.toggle(`is-active`, i === tabNum);
+  }
+  if (tabNum === 1) renderVisitSetup();
+  if (tabNum === 2) renderLogTab();
+  if (tabNum === 3) renderClientSummary();
+  if (tabNum === 4) renderDashboard();
+  if (tabNum === 5) renderQuotation();
+}
+
+function updateHeaderCounter() {
+  const totalUnits = appState.logs.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+  const el = document.getElementById(`header-live-counter`);
+  if (el) el.textContent = `${totalUnits.toLocaleString()} Total Units Logged`;
+}
+
+// ==================== TAB 1: VISIT SETUP ====================
+function populateClientDropdowns() {
+  const sorted = [...appState.clients].sort((a, b) => a.name.localeCompare(b.name));
+  const opts = sorted.map(c => `<option value="${escHtml(c.name)}">${escHtml(c.name)}</option>`).join(``);
+
+  const setupSel = document.getElementById(`setup-client-select`);
+  if (setupSel) {
+    setupSel.innerHTML = `<option value="">— Choose from client base —</option>` + opts;
+    setupSel.value = getClientObj(appState.activeVisit.client) ? appState.activeVisit.client : ``;
+  }
+
+  const sumSel = document.getElementById(`summary-client-select`);
+  if (sumSel) {
+    sumSel.innerHTML = opts;
+    if (getClientObj(appState.summaryClient)) sumSel.value = appState.summaryClient;
+  }
+
+  const dashSel = document.getElementById(`dash-client-filter`);
+  if (dashSel) {
+    const prev = dashSel.value || `__ALL__`;
+    dashSel.innerHTML = `<option value="__ALL__">All Clients (${sorted.length})</option>` + opts;
+    dashSel.value = prev;
+  }
+
+  const quoteSel = document.getElementById(`quote-client-select`);
+  if (quoteSel) {
+    quoteSel.innerHTML = opts;
+    if (!getClientObj(appState.quotation.client) && sorted.length) {
+      appState.quotation.client = sorted[0].name;
+      appState.quotation.address = sorted[0].address;
+      const qa = document.getElementById(`quote-client-address`);
+      if (qa) qa.value = appState.quotation.address;
+    }
+    if (getClientObj(appState.quotation.client)) quoteSel.value = appState.quotation.client;
+  }
+  populateBankSelect();
+  renderBankList();
+  renderQuickChips();
+}
+
+function renderVisitSetup() {
+  populateClientDropdowns();
+  const v = appState.activeVisit;
+  const cInput = document.getElementById(`setup-client-input`);
+  const aInput = document.getElementById(`setup-client-address`);
+  const dInput = document.getElementById(`setup-visit-date`);
+  const wSelect = document.getElementById(`setup-work-type`);
+  const lSelect = document.getElementById(`setup-default-location`);
+  const bSelect = document.getElementById(`setup-branch`);
+
+  if (cInput) cInput.value = v.client;
+  if (aInput) aInput.value = v.address;
+  if (dInput) dInput.value = v.date;
+  if (wSelect) wSelect.value = v.workType;
+  if (bSelect) bSelect.value = v.branch || `Bulawayo Branch`;
+
+  if (lSelect) {
+    if (FLOORS.includes(v.defaultLocation)) {
+      lSelect.value = v.defaultLocation;
+      const wrap = document.getElementById(`setup-custom-loc-wrap`);
+      if (wrap) wrap.style.display = `none`;
+    } else {
+      lSelect.value = `Custom`;
+      const wrap = document.getElementById(`setup-custom-loc-wrap`);
+      const cust = document.getElementById(`setup-custom-location`);
+      if (wrap) wrap.style.display = `flex`;
+      if (cust) cust.value = v.defaultLocation;
+    }
+  }
+  renderQuickChips();
+  highlightQuickClientChip(v.client);
+  renderClientDirectory();
+  renderContactsPanel();
+  updateHeaderCounter();
+}
+
+function renderQuickChips() {
+  const wrap = document.getElementById(`quick-client-chips`);
+  if (!wrap) return;
+  wrap.textContent = ``;
+  const recent = appState.clients.slice(0, 8);
+  if (!recent.length) {
+    const hint = document.createElement(`span`);
+    hint.style.fontSize = `0.8125rem`;
+    hint.style.color = `var(--on-surface-variant)`;
+    hint.textContent = `No clients yet. Type a name and address below, then tap Save Client & Address.`;
+    wrap.appendChild(hint);
+    return;
+  }
+  recent.forEach(c => {
+    const b = document.createElement(`button`);
+    b.type = `button`; b.className = `chip-btn`; b.textContent = c.name;
+    b.addEventListener(`click`, () => selectQuickClient(c.name));
+    wrap.appendChild(b);
+  });
+}
+
+function highlightQuickClientChip(clientName) {
+  const chips = document.querySelectorAll(`#quick-client-chips .chip-btn`);
+  chips.forEach(btn => {
+    btn.classList.toggle(`is-selected`, btn.textContent.trim().toLowerCase() === String(clientName || ``).trim().toLowerCase());
+  });
+}
+
+function selectQuickClient(name) {
+  const cInput = document.getElementById(`setup-client-input`);
+  const cSel = document.getElementById(`setup-client-select`);
+  const aInput = document.getElementById(`setup-client-address`);
+  const bSelect = document.getElementById(`setup-branch`);
+  if (cInput) cInput.value = name;
+  if (cSel) cSel.value = getClientObj(name) ? name : ``;
+  const found = getClientObj(name);
+  if (aInput) aInput.value = found ? found.address : ``;
+  if (bSelect && found && found.branch) bSelect.value = found.branch;
+  highlightQuickClientChip(name);
+  clearContactForm();
+  renderContactsPanel();
+}
+
+function onSelectClientFromBase(name) {
+  if (!name) return;
+  selectQuickClient(name);
+}
+
+function onClientNameTyped(val) {
+  highlightQuickClientChip(val);
+  if (_editingContactId) clearContactForm();
+  renderContactsPanel();
+  const found = getClientObj(val);
+  const aInput = document.getElementById(`setup-client-address`);
+  if (found && aInput && (!aInput.value || aInput.dataset.autofilled === `true`)) {
+    aInput.value = found.address;
+    aInput.dataset.autofilled = `true`;
+  }
+}
+
+function toggleCustomLocation(prefix) {
+  const sel = document.getElementById(`${prefix === `setup` ? `setup-default-location` : `log-location`}`);
+  const wrap = document.getElementById(`${prefix}-custom-loc-wrap`);
+  if (!sel || !wrap) return;
+  wrap.style.display = sel.value === `Custom` ? `flex` : `none`;
+}
+
+function resolveLocation(prefix) {
+  const sel = document.getElementById(`${prefix === `setup` ? `setup-default-location` : `log-location`}`);
+  const cust = document.getElementById(`${prefix}-custom-location`);
+  if (!sel) return `Ground Floor`;
+  if (sel.value === `Custom`) {
+    return (cust && cust.value.trim()) ? cust.value.trim() : `Custom Location`;
+  }
+  return sel.value;
+}
+
+function saveClientAddressOnly() {
+  const client = (document.getElementById(`setup-client-input`)?.value || ``).trim();
+  const address = (document.getElementById(`setup-client-address`)?.value || ``).trim();
+  const branch = document.getElementById(`setup-branch`)?.value || `Bulawayo Branch`;
+  if (!client) {
+    showFeedback(`setup-feedback`, `Please enter or select a Client Name first.`, `error`);
+    return;
+  }
+  upsertClientAddress(client, address, branch);
+  appState.activeVisit.client = client;
+  appState.activeVisit.address = address || getClientObj(client)?.address || ``;
+  appState.activeVisit.branch = branch;
+  appState.summaryClient = client;
+  populateClientDropdowns();
+  renderClientDirectory();
+  saveState();
+  showFeedback(`setup-feedback`, `Saved "${client}" and current address to the live dataset.`, `success`);
+}
+
+function setActiveVisitAndGo() {
+  const client = (document.getElementById(`setup-client-input`)?.value || ``).trim();
+  const address = (document.getElementById(`setup-client-address`)?.value || ``).trim();
+  const date = document.getElementById(`setup-visit-date`)?.value || TODAY;
+  const workType = document.getElementById(`setup-work-type`)?.value || `Servicing Fire Extinguisher`;
+  const branch = document.getElementById(`setup-branch`)?.value || `Bulawayo Branch`;
+  const defaultLocation = resolveLocation(`setup`);
+
+  if (!client) {
+    showFeedback(`setup-feedback`, `Client Name is required before starting item logging.`, `error`);
+    return;
+  }
+  upsertClientAddress(client, address, branch);
+  const resolvedAddr = address || getClientObj(client)?.address || `Address pending update`;
+
+  appState.activeVisit = { client, address: resolvedAddr, date, workType, defaultLocation, branch };
+  appState.summaryClient = client;
+  appState.quotation.client = client;
+  appState.quotation.address = resolvedAddr;
+
+  saveState();
+  populateClientDropdowns();
+  syncQuoteInputsFromState();
+  switchTab(2);
+}
+
+function contactSummary(c) {
+  const list = Array.isArray(c.contacts) ? c.contacts : [];
+  if (!list.length) return (c.contact && c.contact !== `Field Entry`) ? c.contact : `No contacts saved`;
+  const first = list[0];
+  const bits = [first.name, first.phone || first.email].filter(Boolean).join(` · `);
+  return list.length > 1 ? `${bits} (+${list.length - 1} more)` : bits;
+}
+
+function renderClientDirectory() {
+  const tbody = document.getElementById(`directory-tbody`);
+  if (!tbody) return;
+  const q = (document.getElementById(`directory-search`)?.value || ``).trim().toLowerCase();
+  const unitMap = {};
+  appState.logs.forEach(l => { unitMap[l.client] = (unitMap[l.client] || 0) + (Number(l.qty) || 0); });
+
+  const contactText = c => (c.contacts || []).map(x => `${x.name} ${x.role || ``} ${x.phone || ``} ${x.email || ``}`).join(` `).toLowerCase();
+  const filtered = appState.clients.filter(c =>
+    !q || c.name.toLowerCase().includes(q) || c.address.toLowerCase().includes(q) || (c.contact || ``).toLowerCase().includes(q) || contactText(c).includes(q)
+  );
+  tbody.innerHTML = filtered.map(c => {
+    const qty = unitMap[c.name] || 0;
+    return `<tr>
+      <td><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px; min-height:36px; text-align:left;" onclick="selectQuickClient('${escHtml(c.name).replace(/&#39;/g, `\\'`)}')">${escHtml(c.name)}</button></td>
+      <td><div style="font-size:0.8125rem;">${escHtml(c.address)}</div><div class="label-mono" style="font-size:0.68rem;">${escHtml(contactSummary(c))}</div></td>
+      <td class="num-cell">${qty}</td>
+    </tr>`;
+  }).join(``);
+}
+
+function handleResetBaseline(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Click again to confirm reset`;
+    setTimeout(() => {
+      if (btn.dataset.armed === `true`) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Clear Clients & Logs`;
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Clear Clients & Logs`;
+  appState.clients = [];
+  appState.logs = [];
+  appState.quotation.lines = [];
+  appState.quotation.client = ``;
+  appState.quotation.address = ``;
+  appState.activeVisit.client = ``;
+  appState.activeVisit.address = ``;
+  appState.summaryClient = ``;
+  saveState();
+  renderVisitSetup();
+  showFeedback(`setup-feedback`, `Cleared all clients and logs. Your saved bank accounts were kept.`, `success`);
+}
+
+// ==================== TAB 2: LOG EQUIPMENT ====================
+function renderLogTab() {
+  const v = appState.activeVisit;
+  const bClient = document.getElementById(`banner-client`);
+  const bAddr = document.getElementById(`banner-address`);
+  const bDate = document.getElementById(`banner-date`);
+  const bWork = document.getElementById(`banner-work`);
+  const tTitle = document.getElementById(`log-table-client-title`);
+  if (bClient) bClient.textContent = v.client;
+  if (bAddr) bAddr.textContent = v.address;
+  if (bDate) bDate.textContent = v.date;
+  if (bWork) bWork.textContent = v.workType;
+  if (tTitle) tTitle.textContent = v.client;
+
+  const logLoc = document.getElementById(`log-location`);
+  if (logLoc && !logLoc.dataset.initializedFor) {
+    if (FLOORS.includes(v.defaultLocation)) {
+      logLoc.value = v.defaultLocation;
+      document.getElementById(`log-custom-loc-wrap`).style.display = `none`;
+    } else {
+      logLoc.value = `Custom`;
+      document.getElementById(`log-custom-loc-wrap`).style.display = `flex`;
+      const cust = document.getElementById(`log-custom-location`);
+      if (cust) cust.value = v.defaultLocation;
+    }
+    logLoc.dataset.initializedFor = v.client + `|` + v.defaultLocation;
+  } else if (logLoc && logLoc.dataset.initializedFor !== v.client + `|` + v.defaultLocation) {
+    if (FLOORS.includes(v.defaultLocation)) {
+      logLoc.value = v.defaultLocation;
+      document.getElementById(`log-custom-loc-wrap`).style.display = `none`;
+    }
+    logLoc.dataset.initializedFor = v.client + `|` + v.defaultLocation;
+  }
+
+  renderLogSnapshotAndFeed();
+}
+
+function toggleCustomEquipment() {
+  const sel = document.getElementById(`log-equipment`);
+  const wrap = document.getElementById(`log-custom-equip-wrap`);
+  if (sel && wrap) wrap.style.display = sel.value === `Custom` ? `flex` : `none`;
+}
+
+function adjustLogQty(delta) {
+  const inp = document.getElementById(`log-qty`);
+  if (!inp) return;
+  const val = Math.max(1, (parseInt(inp.value, 10) || 1) + delta);
+  inp.value = val;
+}
+
+function stepFloorUp() {
+  const sel = document.getElementById(`log-location`);
+  if (!sel) return;
+  const order = [
+    `Basement`, `Ground Floor`, `1st Floor`, `2nd Floor`, `3rd Floor`, `4th Floor`,
+    `5th Floor`, `6th Floor`, `7th Floor`, `8th Floor`, `9th Floor`, `10th Floor`, `Roof / Plant Room`
+  ];
+  const idx = order.indexOf(sel.value);
+  if (idx >= 0 && idx < order.length - 1) {
+    sel.value = order[idx + 1];
+    toggleCustomLocation(`log`);
+    showFeedback(`log-feedback`, `Moved active logger to ${sel.value}.`, `success`);
+  }
+}
+
+function addLogItem() {
+  const v = appState.activeVisit;
+  const location = resolveLocation(`log`);
+  const eqSel = document.getElementById(`log-equipment`);
+  let equipment = eqSel ? eqSel.value : `9kg DCP`;
+  if (equipment === `Custom`) {
+    equipment = (document.getElementById(`log-custom-equipment`)?.value || ``).trim() || `Custom Equipment`;
+  }
+  const qty = Math.max(1, parseInt(document.getElementById(`log-qty`)?.value, 10) || 1);
+  const condition = document.getElementById(`log-condition`)?.value || `Serviced`;
+  const remarks = (document.getElementById(`log-remarks`)?.value || ``).trim();
+
+  const newEntry = {
+    id: `log_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    client: v.client,
+    date: v.date,
+    workType: v.workType,
+    location,
+    equipment,
+    qty,
+    condition,
+    remarks
+  };
+  appState.logs.unshift(newEntry);
+  const remEl = document.getElementById(`log-remarks`);
+  if (remEl) remEl.value = ``;
+  const qtyEl = document.getElementById(`log-qty`);
+  if (qtyEl) qtyEl.value = 1;
+
+  saveState();
+  updateHeaderCounter();
+  renderLogSnapshotAndFeed();
+  showFeedback(`log-feedback`, `Added ${qty} × ${equipment} (${condition}) at ${location}. Ready for next item.`, `success`);
+}
+
+function setLogFeedScope(scope) {
+  appState.logFeedScope = scope;
+  document.getElementById(`filter-log-all-btn`)?.classList.toggle(`is-selected`, scope === `all`);
+  document.getElementById(`filter-log-date-btn`)?.classList.toggle(`is-selected`, scope === `visit`);
+  renderLogSnapshotAndFeed();
+}
+
+function duplicateLogItem(id) {
+  const found = appState.logs.find(r => r.id === id);
+  if (!found) return;
+  const copy = { ...found, id: `log_${Date.now()}_${Math.floor(Math.random() * 1000)}`, date: appState.activeVisit.date };
+  appState.logs.unshift(copy);
+  saveState();
+  updateHeaderCounter();
+  renderLogSnapshotAndFeed();
+  showFeedback(`log-feedback`, `Duplicated ${copy.qty} × ${copy.equipment} at ${copy.location}.`, `success`);
+}
+
+function deleteLogItem(id) {
+  appState.logs = appState.logs.filter(r => r.id !== id);
+  saveState();
+  updateHeaderCounter();
+  renderLogSnapshotAndFeed();
+}
+
+function renderLogSnapshotAndFeed() {
+  const v = appState.activeVisit;
+  const clientLogs = appState.logs.filter(r => r.client.toLowerCase() === v.client.toLowerCase());
+  const visibleLogs = appState.logFeedScope === `visit`
+    ? clientLogs.filter(r => r.date === v.date)
+    : clientLogs;
+
+  let total = 0, pass = 0, warn = 0, fail = 0;
+  clientLogs.forEach(r => {
+    const q = Number(r.qty) || 0;
+    total += q;
+    const g = getConditionGroup(r.condition);
+    if (g === `pass`) pass += q;
+    else if (g === `warn`) warn += q;
+    else fail += q;
+  });
+
+  const bannerTotal = document.getElementById(`banner-total-units`);
+  if (bannerTotal) bannerTotal.textContent = `${total} units`;
+
+  const badge = document.getElementById(`log-session-badge`);
+  if (badge) badge.textContent = `${visibleLogs.length} entries shown (${total} units total)`;
+
+  const snap = document.getElementById(`log-live-snapshot`);
+  if (snap) {
+    snap.innerHTML = `
+      <div class="kpi-tile"><div class="label-mono">Total Units</div><div class="kpi-value">${total}</div><div class="kpi-note">${clientLogs.length} log entries</div></div>
+      <div class="kpi-tile kpi-green"><div class="label-mono">OK / Serviced / Pass</div><div class="kpi-value">${pass}</div><div class="kpi-note">${total ? Math.round((pass / total) * 100) : 0}% ready</div></div>
+      <div class="kpi-tile kpi-amber"><div class="label-mono">Low Press. / Fail</div><div class="kpi-value">${warn}</div><div class="kpi-note">Corrective action</div></div>
+      <div class="kpi-tile kpi-crimson"><div class="label-mono">Condemned / Damaged</div><div class="kpi-value">${fail}</div><div class="kpi-note">Replace priority</div></div>
+    `;
+  }
+
+  const bar = document.getElementById(`log-live-bar`);
+  const cap = document.getElementById(`log-live-bar-caption`);
+  if (bar && cap) {
+    const pPct = total ? (pass / total) * 100 : 0;
+    const wPct = total ? (warn / total) * 100 : 0;
+    const fPct = total ? (fail / total) * 100 : 0;
+    bar.innerHTML = `
+      <div class="progress-fill-ok" style="width:${pPct}%"></div>
+      <div class="progress-fill-warn" style="width:${wPct}%"></div>
+      <div class="progress-fill-fail" style="width:${fPct}%"></div>
+    `;
+    cap.textContent = total ? `${pPct.toFixed(1)}% compliant · ${wPct.toFixed(1)}% corrective · ${fPct.toFixed(1)}% condemned` : `No units logged for this client yet.`;
+  }
+
+  const tbody = document.getElementById(`log-feed-tbody`);
+  if (tbody) {
+    if (!visibleLogs.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: var(--space-lg); color: var(--on-surface-variant);">No items logged for ${escHtml(v.client)} in this view. Use the form above and click "Add Item".</td></tr>`;
+    } else {
+      tbody.innerHTML = visibleLogs.map(r => `<tr>
+        <td class="label-mono">${escHtml(r.date)}</td>
+        <td><strong>${escHtml(r.location)}</strong></td>
+        <td>${escHtml(r.equipment)}</td>
+        <td class="num-cell">${r.qty}</td>
+        <td>${escHtml(r.workType)}</td>
+        <td>${getConditionBadgeHtml(r.condition)}</td>
+        <td style="font-size:0.8125rem; color: var(--on-surface-variant);">${escHtml(r.remarks || `—`)}</td>
+        <td>
+          <div class="btn-row" style="gap:4px; flex-wrap:nowrap;">
+            <button type="button" class="btn btn-secondary btn-sm" title="Duplicate" onclick="duplicateLogItem('${escHtml(r.id)}')">+1</button>
+            <button type="button" class="btn btn-ghost btn-sm" title="Delete" onclick="deleteLogItem('${escHtml(r.id)}')">Del</button>
+          </div>
+        </td>
+      </tr>`).join(``);
+    }
+  }
+}
+
+// ==================== TAB 3: CLIENT SUMMARY & A4 REPORT ====================
+function onSummaryClientChange(name) {
+  appState.summaryClient = name;
+  saveState();
+  renderClientSummary();
+}
+
+function updateSummaryAddress(addr) {
+  const clientName = document.getElementById(`summary-client-select`)?.value || appState.summaryClient;
+  upsertClientAddress(clientName, addr);
+  if (appState.activeVisit.client === clientName) appState.activeVisit.address = addr;
+  if (appState.quotation.client === clientName) appState.quotation.address = addr;
+  saveState();
+  renderClientSummary();
+  showFeedback(`summary-feedback`, `Updated current address for ${clientName}.`, `success`);
+}
+
+function getClientReportData(clientName) {
+  const logs = appState.logs.filter(r => r.client.toLowerCase() === clientName.toLowerCase());
+  const clientObj = getClientObj(clientName);
+  const address = clientObj ? clientObj.address : `Address not set`;
+
+  let total = 0, pass = 0, warn = 0, fail = 0;
+  const equipMap = {};
+  const condMap = {};
+  const floorsSet = new Set();
+  const dates = [];
+
+  logs.forEach(r => {
+    const q = Number(r.qty) || 0;
+    total += q;
+    floorsSet.add(r.location);
+    if (r.date) dates.push(r.date);
+    condMap[r.condition] = (condMap[r.condition] || 0) + q;
+    if (!equipMap[r.equipment]) equipMap[r.equipment] = { pass: 0, warn: 0, fail: 0, total: 0 };
+    const g = getConditionGroup(r.condition);
+    if (g === `pass`) { pass += q; equipMap[r.equipment].pass += q; }
+    else if (g === `warn`) { warn += q; equipMap[r.equipment].warn += q; }
+    else { fail += q; equipMap[r.equipment].fail += q; }
+    equipMap[r.equipment].total += q;
+  });
+
+  dates.sort();
+  const dateRange = dates.length ? (dates[0] === dates[dates.length - 1] ? dates[0] : `${dates[0]} to ${dates[dates.length - 1]}`) : `No visits yet`;
+  const compliancePct = total ? Math.round((pass / total) * 100) : 0;
+
+  return { clientName, address, clientObj, logs, total, pass, warn, fail, equipMap, condMap, floorsCount: floorsSet.size, dateRange, compliancePct };
+}
+
+function renderClientSummary() {
+  populateClientDropdowns();
+  const sel = document.getElementById(`summary-client-select`);
+  const clientName = (sel && sel.value) ? sel.value : appState.summaryClient;
+  const data = getClientReportData(clientName);
+
+  const addrEl = document.getElementById(`summary-client-address`);
+  if (addrEl) addrEl.value = data.address;
+
+  const kpisEl = document.getElementById(`summary-kpis`);
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="kpi-tile"><div class="label-mono">Total Units Logged</div><div class="kpi-value">${data.total}</div><div class="kpi-note">${data.logs.length} inspection records</div></div>
+      <div class="kpi-tile kpi-green"><div class="label-mono">Compliance / Serviceability</div><div class="kpi-value">${data.compliancePct}%</div><div class="kpi-note">${data.pass} units ready for service</div></div>
+      <div class="kpi-tile kpi-amber"><div class="label-mono">Corrective / Low / Fail</div><div class="kpi-value">${data.warn}</div><div class="kpi-note">Refill, repressurise or repair</div></div>
+      <div class="kpi-tile kpi-crimson"><div class="label-mono">Condemned / Replace</div><div class="kpi-value">${data.fail}</div><div class="kpi-note">${data.floorsCount} locations · ${data.dateRange}</div></div>
+    `;
+  }
+
+  const barEl = document.getElementById(`summary-compliance-bar`);
+  const legEl = document.getElementById(`summary-compliance-legend`);
+  if (barEl && legEl) {
+    const pW = data.total ? (data.pass / data.total) * 100 : 0;
+    const wW = data.total ? (data.warn / data.total) * 100 : 0;
+    const fW = data.total ? (data.fail / data.total) * 100 : 0;
+    barEl.innerHTML = `<div class="progress-fill-ok" style="width:${pW}%"></div><div class="progress-fill-warn" style="width:${wW}%"></div><div class="progress-fill-fail" style="width:${fW}%"></div>`;
+    legEl.textContent = data.total
+      ? `Serviceable/OK: ${data.pass} (${pW.toFixed(1)}%) · Corrective Action: ${data.warn} (${wW.toFixed(1)}%) · Condemned/Replacement: ${data.fail} (${fW.toFixed(1)}%)`
+      : `No equipment logged for ${data.clientName} yet. Log items in Tab 2 to populate charts and inspection report.`;
+  }
+
+  // Rollup table
+  const rollBody = document.getElementById(`summary-rollup-tbody`);
+  if (rollBody) {
+    const entries = Object.entries(data.equipMap).sort((a, b) => b[1].total - a[1].total);
+    if (!entries.length) {
+      rollBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:var(--space-md);">No equipment records for this client.</td></tr>`;
+    } else {
+      rollBody.innerHTML = entries.map(([eq, v]) => `<tr>
+        <td><strong>${escHtml(eq)}</strong></td>
+        <td class="num-cell" style="color:var(--positive); font-weight:600;">${v.pass}</td>
+        <td class="num-cell" style="color:var(--warning); font-weight:600;">${v.warn}</td>
+        <td class="num-cell" style="color:var(--crimson); font-weight:600;">${v.fail}</td>
+        <td class="num-cell"><strong>${v.total}</strong></td>
+      </tr>`).join(``) + `<tr style="background:var(--surface-container-high); font-weight:700;">
+        <td>TOTAL</td>
+        <td class="num-cell">${data.pass}</td>
+        <td class="num-cell">${data.warn}</td>
+        <td class="num-cell">${data.fail}</td>
+        <td class="num-cell">${data.total}</td>
+      </tr>`;
+    }
+  }
+
+  // Location / Date table
+  const locBody = document.getElementById(`summary-location-tbody`);
+  if (locBody) {
+    if (!data.logs.length) {
+      locBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:var(--space-md);">No location records yet.</td></tr>`;
+    } else {
+      locBody.innerHTML = data.logs.map(r => `<tr>
+        <td class="label-mono">${escHtml(r.date)}</td>
+        <td>${escHtml(r.location)}</td>
+        <td>${escHtml(r.equipment)}</td>
+        <td class="num-cell">${r.qty}</td>
+        <td>${getConditionBadgeHtml(r.condition)}</td>
+      </tr>`).join(``);
+    }
+  }
+
+  renderClientCharts(data);
+  renderA4ReportPreview(data);
+}
+
+function renderClientCharts(data) {
+  if (typeof Chart === `undefined`) return;
+  const c1 = document.getElementById(`chart-client-condition`);
+  const c2 = document.getElementById(`chart-client-equip`);
+  if (c1) {
+    if (chartInstances.clientCond) chartInstances.clientCond.destroy();
+    const labels = Object.keys(data.condMap);
+    const values = Object.values(data.condMap);
+    const colors = labels.map(l => {
+      const g = getConditionGroup(l);
+      return g === `pass` ? `#15803d` : (g === `warn` ? `#b45309` : `#c4161c`);
+    });
+    chartInstances.clientCond = new Chart(c1, {
+      type: `doughnut`,
+      data: { labels: labels.length ? labels : [`No Data`], datasets: [{ data: values.length ? values : [1], backgroundColor: colors.length ? colors : [`#d1d5db`] }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: `bottom` } } }
+    });
+  }
+  if (c2) {
+    if (chartInstances.clientEquip) chartInstances.clientEquip.destroy();
+    const sorted = Object.entries(data.equipMap).sort((a, b) => b[1].total - a[1].total).slice(0, 8);
+    chartInstances.clientEquip = new Chart(c2, {
+      type: `bar`,
+      data: {
+        labels: sorted.map(x => x[0]),
+        datasets: [
+          { label: `Serviceable / Pass`, data: sorted.map(x => x[1].pass), backgroundColor: `#0b2545` },
+          { label: `Corrective / Condemned`, data: sorted.map(x => x[1].warn + x[1].fail), backgroundColor: `#c4161c` }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+        plugins: { legend: { position: `bottom` } }
+      }
+    });
+  }
+}
+
+function renderA4ReportPreview(data) {
+  const el = document.getElementById(`a4-report-preview`);
+  if (!el) return;
+  const inspector = document.getElementById(`summary-inspector`)?.value || `Adalet Fire Engineers Field Team`;
+  const defective = data.logs.filter(r => getConditionGroup(r.condition) !== `pass`);
+  const equipRows = Object.entries(data.equipMap).map(([eq, v], idx) => `
+    <tr>
+      <td class="num-cell">${idx + 1}</td>
+      <td>${escHtml(eq)}</td>
+      <td class="num-cell">${v.pass}</td>
+      <td class="num-cell">${v.warn}</td>
+      <td class="num-cell">${v.fail}</td>
+      <td class="num-cell"><strong>${v.total}</strong></td>
+    </tr>`).join(``);
+
+  const defRows = defective.length ? defective.map((r, i) => `
+    <tr>
+      <td class="num-cell">${i + 1}</td>
+      <td>${escHtml(r.location)}</td>
+      <td>${escHtml(r.equipment)}</td>
+      <td class="num-cell">${r.qty}</td>
+      <td>${getConditionBadgeHtml(r.condition)}</td>
+      <td>${escHtml(r.remarks || `Priority replacement / corrective service required`)}</td>
+    </tr>`).join(``) : `<tr><td colspan="6">No critical defects or condemned units recorded in this period.</td></tr>`;
+
+  el.innerHTML = `
+    <div class="a4-letterhead">
+      <div>
+        <div class="a4-collab">In Collaboration with Chubb Fire (SA) · SABS Certified Distributor</div>
+        <h3 class="a4-company-name">ADALET FIRE ENGINEERS (PVT) LTD</h3>
+        <div class="a4-branches">
+          <strong>Harare:</strong> 4 Conben Place, Dumfries Rd, Workington · Tel: 242-759484/5 · 0772 363 739 / 0712 596 327<br>
+          <strong>Bulawayo:</strong> 5 Plumtree Rd, Fox &amp; Bookless Complex, Belmont · Tel: 09-73304/5 · 0772 499 323
+        </div>
+      </div>
+      <div style="text-align:right; font-size:0.75rem;">
+        <div><strong>Report Date:</strong> ${escHtml(data.dateRange)}</div>
+        <div><strong>Prepared By:</strong> ${escHtml(inspector)}</div>
+        <div><strong>Compliance:</strong> ${data.compliancePct}%</div>
+      </div>
+    </div>
+
+    <div class="a4-doc-title">
+      <span>ANNUAL FIRE-FIGHTING EQUIPMENT SERVICE &amp; INSPECTION REPORT</span>
+      <span>CLIENT: ${escHtml(data.clientName)}</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: var(--space-md); margin-bottom: var(--space-md); font-size:0.8125rem; background: var(--surface-container-low); padding: var(--space-sm) var(--space-md); border-left:4px solid var(--crimson);">
+      <div><strong>Client / Property:</strong> ${escHtml(data.clientName)}</div>
+      <div><strong>Current Address:</strong> ${escHtml(data.address)}</div>
+      <div><strong>Total Units Inspected:</strong> ${data.total} units across ${data.floorsCount} locations</div>
+      <div><strong>Serviceability Rate:</strong> ${data.compliancePct}% (${data.pass} OK / ${data.warn} Corrective / ${data.fail} Condemned)</div>
+    </div>
+
+    <div class="a4-section-title">1. Executive Summary &amp; Inspection Scope</div>
+    <p style="margin:0 0 var(--space-sm); font-size:0.8125rem;">
+      Adalet Fire Engineers (Pvt) Ltd undertook the inspection, pressure verification, servicing, and water testing of installed fire-fighting and fire-protection equipment at <strong>${escHtml(data.clientName)}</strong> (${escHtml(data.address)}). Scope covered portable fire extinguishers (DCP, Water, Foam, CO2), hose reels, hydrants, valves, fire blankets, fire signage, and automatic alarm/sprinkler installations where fitted.
+    </p>
+
+    <div class="a4-section-title">2. Equipment Summary by Type &amp; Condition</div>
+    <div class="table-wrap" style="margin-bottom: var(--space-md);">
+      <table class="data-table">
+        <thead><tr><th class="num-cell">No.</th><th>Equipment / Size</th><th class="num-cell">Serviceable</th><th class="num-cell">Low/Fail</th><th class="num-cell">Condemned</th><th class="num-cell">Total</th></tr></thead>
+        <tbody>${equipRows || `<tr><td colspan="6">No equipment logged yet.</td></tr>`}</tbody>
+      </table>
+    </div>
+
+    <div class="a4-section-title">3. Defective, Low Pressure &amp; Condemned Equipment (Priority Action Schedule)</div>
+    <div class="table-wrap" style="margin-bottom: var(--space-md);">
+      <table class="data-table">
+        <thead><tr><th class="num-cell">No.</th><th>Location / Floor</th><th>Equipment</th><th class="num-cell">Qty</th><th>Status</th><th>Recommendation / Remarks</th></tr></thead>
+        <tbody>${defRows}</tbody>
+      </table>
+    </div>
+
+    <div class="a4-section-title">4. Equipment Classification &amp; Portfolio Recommendations</div>
+    <p style="margin:0 0 var(--space-xs); font-size:0.78rem; color: var(--on-surface-variant);">
+      <strong>Classification Standard:</strong> Serviceable (retain &amp; maintain) · Requires Servicing (routine service) · Requires Repair (repack/repair &amp; retest) · Due for Replacement (end of service life) · Condemned (remove from service immediately — reliability cannot be assured during a fire emergency).
+    </p>
+    <p style="margin:0; font-size:0.78rem; color: var(--on-surface-variant);">
+      <strong>Recommended Programme:</strong> Implement a phased replacement prioritising condemned and critically defective items first, maintain unobstructed access to all fire points, keep updated registers, and maintain any automatic fire alarm and sprinkler systems under a documented preventive-maintenance schedule.
+    </p>
+  `;
+}
+
+function copyClientSummary() {
+  const sel = document.getElementById(`summary-client-select`);
+  const clientName = (sel && sel.value) ? sel.value : appState.summaryClient;
+  const d = getClientReportData(clientName);
+  const lines = [
+    `ADALET FIRE ENGINEERS (PVT) LTD — CLIENT INSPECTION SUMMARY`,
+    `Client: ${d.clientName}`,
+    `Current Address: ${d.address}`,
+    `Period: ${d.dateRange}`,
+    `Total Units: ${d.total} | Serviceable/OK: ${d.pass} (${d.compliancePct}%) | Corrective: ${d.warn} | Condemned: ${d.fail}`,
+    ``,
+    `EQUIPMENT BREAKDOWN:`,
+    ...Object.entries(d.equipMap).map(([eq, v]) => `- ${eq}: ${v.total} total (${v.pass} OK/Serviced, ${v.warn} Low/Fail, ${v.fail} Condemned)`),
+    ``,
+    `LOCATION LOGS:`,
+    ...d.logs.map(r => `- [${r.date}] ${r.location}: ${r.qty} x ${r.equipment} — ${r.condition}${r.remarks ? ` (${r.remarks})` : ``}`)
+  ];
+  copyTextFallback(lines.join(`\n`), `summary-feedback`);
+}
+
+// ==================== TAB 4: ADALET FIRE ENGINEERS DASHBOARD ====================
+function onDashPeriodModeChange() {
+  const mode = document.getElementById(`dash-period-mode`)?.value || `all`;
+  const mWrap = document.getElementById(`dash-month-wrap`);
+  const sWrap = document.getElementById(`dash-start-wrap`);
+  const eWrap = document.getElementById(`dash-end-wrap`);
+  if (mWrap) mWrap.style.display = mode === `month` ? `flex` : `none`;
+  if (sWrap) sWrap.style.display = mode === `custom` ? `flex` : `none`;
+  if (eWrap) eWrap.style.display = mode === `custom` ? `flex` : `none`;
+  renderDashboard();
+}
+
+function getFilteredDashboardLogs() {
+  const clientFilter = document.getElementById(`dash-client-filter`)?.value || `__ALL__`;
+  const mode = document.getElementById(`dash-period-mode`)?.value || `all`;
+  const monthVal = document.getElementById(`dash-month-input`)?.value || ``;
+  const startVal = document.getElementById(`dash-start-date`)?.value || ``;
+  const endVal = document.getElementById(`dash-end-date`)?.value || ``;
+  const search = (document.getElementById(`dash-search-text`)?.value || ``).trim().toLowerCase();
+
+  return appState.logs.filter(r => {
+    if (clientFilter !== `__ALL__` && r.client !== clientFilter) return false;
+    if (mode === `month` && monthVal && !String(r.date || ``).startsWith(monthVal)) return false;
+    if (mode === `custom`) {
+      if (startVal && r.date < startVal) return false;
+      if (endVal && r.date > endVal) return false;
+    }
+    if (search) {
+      const addr = (getClientObj(r.client)?.address || ``).toLowerCase();
+      if (!r.client.toLowerCase().includes(search) && !addr.includes(search) && !r.equipment.toLowerCase().includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function renderDashboard() {
+  populateClientDropdowns();
+  const logs = getFilteredDashboardLogs();
+  const byCompany = {};
+  let totalUnits = 0, passUnits = 0, warnUnits = 0, failUnits = 0;
+
+  logs.forEach(r => {
+    const q = Number(r.qty) || 0;
+    totalUnits += q;
+    const g = getConditionGroup(r.condition);
+    if (g === `pass`) passUnits += q;
+    else if (g === `warn`) warnUnits += q;
+    else failUnits += q;
+
+    if (!byCompany[r.client]) {
+      byCompany[r.client] = {
+        name: r.client,
+        address: getClientObj(r.client)?.address || `Address not set`,
+        total: 0, pass: 0, warn: 0, fail: 0, dates: []
+      };
+    }
+    byCompany[r.client].total += q;
+    if (g === `pass`) byCompany[r.client].pass += q;
+    else if (g === `warn`) byCompany[r.client].warn += q;
+    else byCompany[r.client].fail += q;
+    if (r.date) byCompany[r.client].dates.push(r.date);
+  });
+
+  const companies = Object.values(byCompany).sort((a, b) => b.total - a.total);
+  const compRate = totalUnits ? Math.round((passUnits / totalUnits) * 100) : 0;
+
+  const kpisEl = document.getElementById(`dash-kpis`);
+  if (kpisEl) {
+    kpisEl.innerHTML = `
+      <div class="kpi-tile"><div class="label-mono">Companies Serviced</div><div class="kpi-value">${companies.length}</div><div class="kpi-note">Active sites in selected period</div></div>
+      <div class="kpi-tile kpi-green"><div class="label-mono">Total Units Logged</div><div class="kpi-value">${totalUnits.toLocaleString()}</div><div class="kpi-note">${passUnits.toLocaleString()} serviceable (${compRate}%)</div></div>
+      <div class="kpi-tile kpi-amber"><div class="label-mono">Low Pressure / Fail</div><div class="kpi-value">${warnUnits.toLocaleString()}</div><div class="kpi-note">Requiring servicing or repair</div></div>
+      <div class="kpi-tile kpi-crimson"><div class="label-mono">Condemned / Replace</div><div class="kpi-value">${failUnits.toLocaleString()}</div><div class="kpi-note">Immediate replacement priority</div></div>
+    `;
+  }
+
+  // Table
+  const tbody = document.getElementById(`dash-companies-tbody`);
+  if (tbody) {
+    if (!companies.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:var(--space-lg);">No records match the current filter criteria.</td></tr>`;
+    } else {
+      tbody.innerHTML = companies.map(c => {
+        c.dates.sort();
+        const dr = c.dates.length ? (c.dates[0] === c.dates[c.dates.length - 1] ? c.dates[0] : `${c.dates[0]} to ${c.dates[c.dates.length - 1]}`) : `—`;
+        const pPct = c.total ? (c.pass / c.total) * 100 : 0;
+        const wPct = c.total ? (c.warn / c.total) * 100 : 0;
+        const fPct = c.total ? (c.fail / c.total) * 100 : 0;
+        return `<tr>
+          <td><strong>${escHtml(c.name)}</strong></td>
+          <td style="font-size:0.8125rem; color: var(--on-surface-variant);">${escHtml(c.address)}</td>
+          <td class="num-cell"><strong>${c.total}</strong></td>
+          <td>
+            <div style="min-width:160px;">
+              <div class="progress-track" style="height:8px; margin-bottom:4px;">
+                <div class="progress-fill-ok" style="width:${pPct}%"></div>
+                <div class="progress-fill-warn" style="width:${wPct}%"></div>
+                <div class="progress-fill-fail" style="width:${fPct}%"></div>
+              </div>
+              <div class="label-mono" style="font-size:0.68rem;">${c.pass} OK · ${c.warn} Warn · ${c.fail} Cond.</div>
+            </div>
+          </td>
+          <td class="label-mono">${escHtml(dr)}</td>
+          <td><button type="button" class="btn btn-secondary btn-sm" onclick="inspectFromDash('${escHtml(c.name).replace(/&#39;/g, `\\'`)}')">Report</button></td>
+        </tr>`;
+      }).join(``);
+    }
+  }
+
+  renderDashboardCharts(companies, passUnits, warnUnits, failUnits);
+}
+
+function inspectFromDash(clientName) {
+  appState.summaryClient = clientName;
+  saveState();
+  switchTab(3);
+}
+
+function renderDashboardCharts(companies, passUnits, warnUnits, failUnits) {
+  if (typeof Chart === `undefined`) return;
+  const c1 = document.getElementById(`chart-dash-companies`);
+  const c2 = document.getElementById(`chart-dash-conditions`);
+  if (c1) {
+    if (chartInstances.dashComp) chartInstances.dashComp.destroy();
+    const top = companies.slice(0, 10);
+    chartInstances.dashComp = new Chart(c1, {
+      type: `bar`,
+      data: {
+        labels: top.map(x => x.name),
+        datasets: [
+          { label: `OK / Serviced / Pass`, data: top.map(x => x.pass), backgroundColor: `#0b2545` },
+          { label: `Low / Fail`, data: top.map(x => x.warn), backgroundColor: `#b45309` },
+          { label: `Condemned`, data: top.map(x => x.fail), backgroundColor: `#c4161c` }
+        ]
+      },
+      options: {
+        indexAxis: `y`,
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { x: { stacked: true, beginAtZero: true }, y: { stacked: true } },
+        plugins: { legend: { position: `bottom` } }
+      }
+    });
+  }
+  if (c2) {
+    if (chartInstances.dashCond) chartInstances.dashCond.destroy();
+    chartInstances.dashCond = new Chart(c2, {
+      type: `doughnut`,
+      data: {
+        labels: [`Serviceable / OK / Pass`, `Low Pressure / Water Test Fail`, `Damaged / Condemned`],
+        datasets: [{ data: [passUnits, warnUnits, failUnits], backgroundColor: [`#15803d`, `#b45309`, `#c4161c`] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: `bottom` } } }
+    });
+  }
+}
+
+function copyPeriodReport() {
+  const logs = getFilteredDashboardLogs();
+  const byComp = {};
+  logs.forEach(r => {
+    const q = Number(r.qty) || 0;
+    if (!byComp[r.client]) byComp[r.client] = { total: 0, pass: 0, warn: 0, fail: 0 };
+    byComp[r.client].total += q;
+    const g = getConditionGroup(r.condition);
+    if (g === `pass`) byComp[r.client].pass += q;
+    else if (g === `warn`) byComp[r.client].warn += q;
+    else byComp[r.client].fail += q;
+  });
+  const lines = [
+    `ADALET FIRE ENGINEERS (PVT) LTD — PORTFOLIO PERIOD REPORT`,
+    `Total Companies: ${Object.keys(byComp).length} | Total Units: ${logs.reduce((s, r) => s + (Number(r.qty) || 0), 0)}`,
+    ``,
+    ...Object.entries(byComp).map(([name, v]) => `- ${name} (${getClientObj(name)?.address || ``}): ${v.total} units (${v.pass} OK, ${v.warn} Corrective, ${v.fail} Condemned)`)
+  ];
+  copyTextFallback(lines.join(`\n`), `dash-feedback`);
+}
+
+function describeDashFilter() {
+  const client = document.getElementById(`dash-client-filter`)?.value || `__ALL__`;
+  const mode = document.getElementById(`dash-period-mode`)?.value || `all`;
+  const parts = [client === `__ALL__` ? `All Clients` : client];
+  if (mode === `month`) parts.push(`Month: ${document.getElementById(`dash-month-input`)?.value || `-`}`);
+  else if (mode === `custom`) parts.push(`Range: ${document.getElementById(`dash-start-date`)?.value || `...`} to ${document.getElementById(`dash-end-date`)?.value || `...`}`);
+  else parts.push(`All Time`);
+  const search = (document.getElementById(`dash-search-text`)?.value || ``).trim();
+  if (search) parts.push(`Search: "${search}"`);
+  return parts.join(`  |  `);
+}
+
+function downloadPeriodReportPDF() {
+  const logs = getFilteredDashboardLogs();
+  if (!logs.length) {
+    showFeedback(`dash-feedback`, `No records match the current filters, so there is nothing to export.`, `error`);
+    return;
+  }
+  const byComp = {};
+  logs.forEach(r => {
+    const q = Number(r.qty) || 0;
+    if (!byComp[r.client]) byComp[r.client] = { name: r.client, address: getClientObj(r.client)?.address || ``, total: 0, pass: 0, warn: 0, fail: 0 };
+    byComp[r.client].total += q;
+    const g = getConditionGroup(r.condition);
+    if (g === `pass`) byComp[r.client].pass += q;
+    else if (g === `warn`) byComp[r.client].warn += q;
+    else byComp[r.client].fail += q;
+  });
+  const comps = Object.values(byComp);
+  const T = comps.reduce((s, c) => s + c.total, 0);
+  const P = comps.reduce((s, c) => s + c.pass, 0);
+  const Wn = comps.reduce((s, c) => s + c.warn, 0);
+  const F = comps.reduce((s, c) => s + c.fail, 0);
+  const pct = (a, b) => b ? `${Math.round((a / b) * 100)}%` : `0%`;
+
+  const doc = createA4PdfDocument();
+  const title = `PORTFOLIO PERIOD REPORT`;
+  doc.drawBrandHeader(title);
+
+  const today = new Date().toISOString().slice(0, 10);
+  doc.addRect(doc.M, doc.getY() - 56, doc.W - 2 * doc.M, 58, `0.97 0.975 0.985`, `0.82 0.84 0.86`);
+  doc.setY(doc.getY() - 12);
+  doc.addText(`Filter: ${describeDashFilter()}`.slice(0, 100), doc.M + 8, 9, false, null, 14);
+  doc.addText(`Generated: ${today}   |   Total Companies: ${comps.length}   |   Total Units: ${T}`, doc.M + 8, 9, true, `0.043 0.145 0.271`, 14);
+  doc.addText(`${P} Serviceable (${pct(P, T)})  |  ${Wn} Corrective (${pct(Wn, T)})  |  ${F} Condemned (${pct(F, T)})`, doc.M + 8, 9, true, `0.769 0.086 0.110`, 26);
+
+  doc.addText(`PORTFOLIO STATUS BY CLIENT`, doc.M, 11, true, `0.043 0.145 0.271`, 14);
+  const header = () => {
+    doc.addRect(doc.M, doc.getY() - 14, doc.W - 2 * doc.M, 18, `0.043 0.145 0.271`, null);
+    doc.setY(doc.getY() - 9);
+    doc.addText(`Company`, doc.M + 6, 8.5, true, `1 1 1`, 0);
+    doc.addText(`Address`, 160, 8.5, true, `1 1 1`, 0);
+    doc.addText(`Units`, 335, 8.5, true, `1 1 1`, 0);
+    doc.addText(`OK`, 375, 8.5, true, `1 1 1`, 0);
+    doc.addText(`Corrective`, 408, 8.5, true, `1 1 1`, 0);
+    doc.addText(`Condemned`, 460, 8.5, true, `1 1 1`, 0);
+    doc.addText(`% OK`, 520, 8.5, true, `1 1 1`, 16);
+  };
+  header();
+  comps.forEach((c, idx) => {
+    if (doc.getY() - 22 < 56) { doc.ensureSpace(1000, title); header(); }
+    if (idx % 2 === 1) doc.addRect(doc.M, doc.getY() - 4, doc.W - 2 * doc.M, 15, `0.95 0.96 0.97`, null);
+    doc.addText(c.name.slice(0, 22), doc.M + 6, 8.5, true, null, 0);
+    doc.addText(c.address.slice(0, 36), 160, 8, false, null, 0);
+    doc.addText(String(c.total), 335, 8.5, true, null, 0);
+    doc.addText(String(c.pass), 375, 8.5, false, null, 0);
+    doc.addText(String(c.warn), 420, 8.5, false, c.warn ? `0.85 0.55 0.02` : null, 0);
+    doc.addText(String(c.fail), 478, 8.5, c.fail > 0, c.fail ? `0.769 0.086 0.110` : null, 0);
+    doc.addText(pct(c.pass, c.total), 520, 8.5, false, null, 15);
+  });
+  // Totals row
+  doc.ensureSpace(30, title);
+  doc.addRect(doc.M, doc.getY() - 4, doc.W - 2 * doc.M, 16, `0.96 0.92 0.75`, null);
+  doc.addText(`TOTAL`, doc.M + 6, 9, true, null, 0);
+  doc.addText(String(T), 335, 9, true, null, 0);
+  doc.addText(String(P), 375, 9, true, null, 0);
+  doc.addText(String(Wn), 420, 9, true, null, 0);
+  doc.addText(String(F), 478, 9, true, null, 0);
+  doc.addText(pct(P, T), 520, 9, true, null, 24);
+
+  doc.addLine(doc.M, doc.getY() + 6, doc.W - doc.M, doc.getY() + 6);
+  doc.addText(`Prepared By: Adalet Fire Engineers (Pvt) Ltd - Bulawayo & Harare Branches | Authorized Chubb Fire Distributor`, doc.M, 8.5, true, `0.043 0.145 0.271`, 12);
+
+  doc.finalize(`Adalet_Portfolio_Period_Report_${today}.pdf`, `dash-feedback`);
+}
+
+// ==================== CLIENT CONTACTS ====================
+let _editingContactId = null;
+
+function currentContactClientName() {
+  return (document.getElementById(`setup-client-input`)?.value || ``).trim();
+}
+
+function clearContactForm() {
+  [`contact-name`, `contact-role`, `contact-phone`, `contact-email`].forEach(id => { const el = document.getElementById(id); if (el) el.value = ``; });
+  _editingContactId = null;
+  const btn = document.getElementById(`contact-save-btn`);
+  const cancel = document.getElementById(`contact-cancel-btn`);
+  if (btn) btn.textContent = `Add Contact`;
+  if (cancel) cancel.style.display = `none`;
+}
+
+function renderContactsPanel() {
+  const list = document.getElementById(`contact-list`);
+  const title = document.getElementById(`contacts-title`);
+  if (!list) return;
+  const name = currentContactClientName();
+  const client = getClientObj(name);
+  if (title) title.textContent = name ? `Contacts for ${name}` : `Contacts`;
+  list.textContent = ``;
+  const note = msg => {
+    const p = document.createElement(`div`);
+    p.style.cssText = `font-size:0.8125rem; color:var(--on-surface-variant);`;
+    p.textContent = msg;
+    list.appendChild(p);
+  };
+  if (!name) { note(`Select or type a client name above to see and add its contacts.`); return; }
+  const contacts = (client && Array.isArray(client.contacts)) ? client.contacts : [];
+  if (!contacts.length) { note(`No contacts saved for this client yet.`); return; }
+  contacts.forEach(c => {
+    const row = document.createElement(`div`);
+    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:8px 12px; border:1px solid var(--outline-variant, #c5ccd6); font-size:0.875rem;`;
+    const info = document.createElement(`div`);
+    const nm = document.createElement(`strong`);
+    nm.textContent = c.name;
+    info.appendChild(nm);
+    if (c.role) info.appendChild(document.createTextNode(` (${c.role})`));
+    const line = document.createElement(`div`);
+    line.style.cssText = `font-size:0.8125rem; margin-top:2px;`;
+    if (c.phone) {
+      const a = document.createElement(`a`);
+      a.textContent = c.phone;
+      a.href = `tel:${c.phone.replace(/[^\d+]/g, ``)}`;
+      a.style.marginRight = `14px`;
+      line.appendChild(a);
+    }
+    if (c.email) {
+      const a = document.createElement(`a`);
+      a.textContent = c.email;
+      a.href = `mailto:${encodeURIComponent(c.email).replace(/%40/g, `@`)}`;
+      line.appendChild(a);
+    }
+    info.appendChild(line);
+    const actions = document.createElement(`div`);
+    actions.className = `btn-row`;
+    const edit = document.createElement(`button`);
+    edit.type = `button`; edit.className = `btn btn-ghost btn-sm`; edit.textContent = `Edit`;
+    edit.addEventListener(`click`, () => editContact(c.id));
+    const del = document.createElement(`button`);
+    del.type = `button`; del.className = `btn btn-ghost btn-sm`; del.textContent = `Remove`;
+    del.addEventListener(`click`, () => removeContact(c.id, del));
+    actions.appendChild(edit); actions.appendChild(del);
+    row.appendChild(info); row.appendChild(actions);
+    list.appendChild(row);
+  });
+}
+
+function saveContact() {
+  const val = id => (document.getElementById(id)?.value || ``).trim();
+  const clientName = currentContactClientName();
+  if (!clientName) {
+    showFeedback(`contact-feedback`, `Enter or select a Client Name above first.`, `error`);
+    return;
+  }
+  const name = val(`contact-name`), role = val(`contact-role`), phone = val(`contact-phone`), email = val(`contact-email`);
+  if (!name) { showFeedback(`contact-feedback`, `Enter the contact's name.`, `error`); return; }
+  if (!phone && !email) { showFeedback(`contact-feedback`, `Enter a phone number or an email address.`, `error`); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showFeedback(`contact-feedback`, `That email address does not look right.`, `error`); return; }
+
+  // Make sure the client exists in the client base (uses the address typed above, if any)
+  const address = (document.getElementById(`setup-client-address`)?.value || ``).trim();
+  const branch = document.getElementById(`setup-branch`)?.value || `Bulawayo Branch`;
+  upsertClientAddress(clientName, address, branch);
+  const client = getClientObj(clientName);
+  if (!Array.isArray(client.contacts)) client.contacts = [];
+
+  if (_editingContactId) {
+    const existing = client.contacts.find(c => c.id === _editingContactId);
+    if (existing) Object.assign(existing, { name, role, phone, email });
+  } else {
+    client.contacts.push({ id: `ct_${Date.now()}_${Math.floor(Math.random() * 1000)}`, name, role, phone, email });
+  }
+  const wasEdit = !!_editingContactId;
+  clearContactForm();
+  saveState();
+  populateClientDropdowns();
+  renderClientDirectory();
+  renderContactsPanel();
+  showFeedback(`contact-feedback`, wasEdit ? `Contact updated.` : `Contact saved for ${clientName}.`, `success`);
+}
+
+function editContact(id) {
+  const client = getClientObj(currentContactClientName());
+  const c = client && (client.contacts || []).find(x => x.id === id);
+  if (!c) return;
+  document.getElementById(`contact-name`).value = c.name || ``;
+  document.getElementById(`contact-role`).value = c.role || ``;
+  document.getElementById(`contact-phone`).value = c.phone || ``;
+  document.getElementById(`contact-email`).value = c.email || ``;
+  _editingContactId = id;
+  document.getElementById(`contact-save-btn`).textContent = `Update Contact`;
+  document.getElementById(`contact-cancel-btn`).style.display = ``;
+  document.getElementById(`contact-name`).focus();
+}
+
+function cancelContactEdit() { clearContactForm(); }
+
+function removeContact(id, btn) {
+  if (btn && btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirm`;
+    setTimeout(() => { btn.dataset.armed = `false`; btn.textContent = `Remove`; }, 3000);
+    return;
+  }
+  const client = getClientObj(currentContactClientName());
+  if (!client) return;
+  client.contacts = (client.contacts || []).filter(c => c.id !== id);
+  if (_editingContactId === id) clearContactForm();
+  saveState();
+  renderClientDirectory();
+  renderContactsPanel();
+}
+
+// ==================== COMPANY BANK ACCOUNTS ====================
+function bankLabel(b) {
+  return [b.bank, b.accountNumber].filter(Boolean).join(` — `);
+}
+
+function bankDetailText(b) {
+  const parts = [];
+  if (b.bank) parts.push(b.bank);
+  if (b.branch) parts.push(`Branch: ${b.branch}`);
+  if (b.accountName) parts.push(`Account Name: ${b.accountName}`);
+  parts.push(`Account Number: ${b.accountNumber}${b.accountType ? ` (${b.accountType})` : ``}`);
+  return parts.join(` | `);
+}
+
+function getSelectedBanks() {
+  const banks = appState.banks || [];
+  const choice = appState.quotation.bankChoice;
+  if (choice === `__none__`) return [];
+  if (!choice || choice === `__all__`) return banks;
+  const one = banks.find(b => b.id === choice);
+  return one ? [one] : banks;
+}
+
+function onBankChoiceChange(v) {
+  appState.quotation.bankChoice = v;
+  saveState();
+  renderQuotation();
+}
+
+function populateBankSelect() {
+  const sel = document.getElementById(`quote-bank-account`);
+  if (!sel) return;
+  const banks = appState.banks || [];
+  sel.textContent = ``;
+  const add = (value, text) => { const o = document.createElement(`option`); o.value = value; o.textContent = text; sel.appendChild(o); };
+  add(`__all__`, banks.length ? `Show all accounts (${banks.length})` : `No bank accounts added yet`);
+  banks.forEach(b => add(b.id, bankLabel(b)));
+  add(`__none__`, `Do not show bank details`);
+  const want = appState.quotation.bankChoice;
+  sel.value = (want === `__all__` || want === `__none__` || banks.some(b => b.id === want)) ? want : `__all__`;
+}
+
+function renderBankList() {
+  const box = document.getElementById(`bank-list`);
+  if (!box) return;
+  box.textContent = ``;
+  const banks = appState.banks || [];
+  if (!banks.length) {
+    const p = document.createElement(`div`);
+    p.style.cssText = `font-size:0.8125rem; color:var(--on-surface-variant);`;
+    p.textContent = `No bank accounts saved yet.`;
+    box.appendChild(p);
+    return;
+  }
+  banks.forEach(b => {
+    const row = document.createElement(`div`);
+    row.style.cssText = `display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 12px; border:1px solid var(--outline-variant, #c5ccd6); font-size:0.8125rem;`;
+    const t = document.createElement(`span`);
+    t.textContent = bankDetailText(b);
+    const btn = document.createElement(`button`);
+    btn.type = `button`; btn.className = `btn btn-ghost btn-sm`; btn.textContent = `Remove`;
+    btn.addEventListener(`click`, () => removeBankAccount(b.id, btn));
+    row.appendChild(t); row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
+function addBankAccount() {
+  const val = id => (document.getElementById(id)?.value || ``).trim();
+  const bank = val(`bank-name`), accountNumber = val(`bank-acct-no`);
+  if (!bank || !accountNumber) {
+    showFeedback(`bank-feedback`, `Enter at least the bank name and the account number.`, `error`);
+    return;
+  }
+  appState.banks.push({
+    id: `bk_${Date.now()}`,
+    bank,
+    accountName: val(`bank-acct-name`),
+    branch: val(`bank-branch`),
+    accountNumber,
+    accountType: val(`bank-acct-type`)
+  });
+  [`bank-name`, `bank-acct-name`, `bank-branch`, `bank-acct-no`, `bank-acct-type`].forEach(id => { const el = document.getElementById(id); if (el) el.value = ``; });
+  saveState();
+  renderBankList();
+  renderQuotation();
+  showFeedback(`bank-feedback`, `Bank account added. It will now appear on quotations.`, `success`);
+}
+
+function removeBankAccount(id, btn) {
+  if (btn && btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirm`;
+    setTimeout(() => { btn.dataset.armed = `false`; btn.textContent = `Remove`; }, 3000);
+    return;
+  }
+  appState.banks = appState.banks.filter(b => b.id !== id);
+  if (appState.quotation.bankChoice === id) appState.quotation.bankChoice = `__all__`;
+  saveState();
+  renderBankList();
+  renderQuotation();
+}
+
+// ==================== TAB 5: QUOTATIONS ====================
+function onQuoteClientChange(name) {
+  appState.quotation.client = name;
+  const found = getClientObj(name);
+  appState.quotation.address = found ? found.address : ``;
+  const addrEl = document.getElementById(`quote-client-address`);
+  if (addrEl) addrEl.value = appState.quotation.address;
+  saveState();
+  renderQuotation();
+}
+
+function onQuoteAddressInput(addr) {
+  appState.quotation.address = addr;
+  upsertClientAddress(appState.quotation.client, addr);
+  if (appState.activeVisit.client === appState.quotation.client) appState.activeVisit.address = addr;
+  saveState();
+  renderQuotation();
+}
+
+function pullDefectiveFromClient() {
+  const clientName = document.getElementById(`quote-client-select`)?.value || appState.quotation.client;
+  const defective = appState.logs.filter(r => r.client === clientName && getConditionGroup(r.condition) !== `pass`);
+  if (!defective.length) {
+    showFeedback(`quote-feedback`, `No defective/condemned items found in logs for ${clientName}. Add items manually below.`, `error`);
+    return;
+  }
+  const priceLookup = {
+    '9kg DCP': 85, '4.5kg DCP': 55, '6kg DCP': 70, '9L Water': 75, '9L Foam (AFFF)': 85,
+    '2.27kg CO2': 95, '4.5kg CO2': 145, 'Hose Reel': 290, 'Hose Reel Drum': 185,
+    'Initial Control Valve (ICV)': 680, '80mm Fire Hydrant (Flanged)': 470.73, '75mm CI Valve (Socketed)': 215
+  };
+  appState.quotation.lines = defective.map((r, i) => ({
+    id: `imp_${Date.now()}_${i}`,
+    desc: `${r.equipment} (${r.location} — ${r.condition})`,
+    qty: Number(r.qty) || 1,
+    unitPrice: priceLookup[r.equipment] || 95
+  }));
+  saveState();
+  renderQuotation();
+  showFeedback(`quote-feedback`, `Imported ${defective.length} defective/required item lines from ${clientName} logs.`, `success`);
+}
+
+function addQuotationLine() {
+  const desc = (document.getElementById(`quote-new-desc`)?.value || ``).trim();
+  const qty = Math.max(1, parseInt(document.getElementById(`quote-new-qty`)?.value, 10) || 1);
+  const unitPrice = Math.max(0, parseFloat(document.getElementById(`quote-new-price`)?.value) || 0);
+  if (!desc) {
+    showFeedback(`quote-feedback`, `Enter an item description before adding.`, `error`);
+    return;
+  }
+  appState.quotation.lines.push({ id: `ql_${Date.now()}`, desc, qty, unitPrice });
+  document.getElementById(`quote-new-desc`).value = ``;
+  saveState();
+  renderQuotation();
+}
+
+function removeQuotationLine(id) {
+  appState.quotation.lines = appState.quotation.lines.filter(l => l.id !== id);
+  saveState();
+  renderQuotation();
+}
+
+function clearQuotationLines(btn) {
+  if (btn.dataset.armed !== `true`) {
+    btn.dataset.armed = `true`;
+    btn.textContent = `Confirm Clear`;
+    setTimeout(() => { btn.dataset.armed = `false`; btn.textContent = `Clear Items`; }, 3000);
+    return;
+  }
+  btn.dataset.armed = `false`;
+  btn.textContent = `Clear Items`;
+  appState.quotation.lines = [];
+  saveState();
+  renderQuotation();
+}
+
+function syncQuoteInputsFromState() {
+  populateClientDropdowns();
+  const q = appState.quotation;
+  const cSel = document.getElementById(`quote-client-select`);
+  const aEl = document.getElementById(`quote-client-address`);
+  const dEl = document.getElementById(`quote-date`);
+  const rEl = document.getElementById(`quote-ref`);
+  const sEl = document.getElementById(`quote-subject`);
+  const discEl = document.getElementById(`quote-discount-pct`);
+  const vatEl = document.getElementById(`quote-vat-pct`);
+  if (cSel) cSel.value = q.client;
+  if (aEl) aEl.value = q.address;
+  if (dEl) dEl.value = q.date;
+  if (rEl) rEl.value = q.ref;
+  if (sEl) sEl.value = q.subject;
+  if (discEl) discEl.value = q.discountPct;
+  if (vatEl) vatEl.value = q.vatPct;
+  populateBankSelect();
+}
+
+function computeQuotationTotals() {
+  const q = appState.quotation;
+  q.date = document.getElementById(`quote-date`)?.value || q.date;
+  q.ref = document.getElementById(`quote-ref`)?.value || q.ref;
+  q.subject = document.getElementById(`quote-subject`)?.value || q.subject;
+  q.discountPct = Math.max(0, parseFloat(document.getElementById(`quote-discount-pct`)?.value) || 0);
+  q.vatPct = Math.max(0, parseFloat(document.getElementById(`quote-vat-pct`)?.value) || 0);
+  const bankEl = document.getElementById(`quote-bank-account`);
+  if (bankEl && bankEl.value) q.bankChoice = bankEl.value;
+
+  const grossTotal = q.lines.reduce((s, l) => s + (Number(l.qty) * Number(l.unitPrice)), 0);
+  const discountAmt = grossTotal * (q.discountPct / 100);
+  const subTotal = grossTotal - discountAmt;
+  const vatAmt = subTotal * (q.vatPct / 100);
+  const grandTotal = subTotal + vatAmt;
+  return { grossTotal, discountAmt, subTotal, vatAmt, grandTotal };
+}
+
+function renderQuotation() {
+  populateClientDropdowns();
+  const q = appState.quotation;
+  const cSel = document.getElementById(`quote-client-select`);
+  if (cSel && cSel.value !== q.client) {
+    syncQuoteInputsFromState();
+  } else if (cSel && !cSel.dataset.synced) {
+    syncQuoteInputsFromState();
+    cSel.dataset.synced = `true`;
+  }
+  const totals = computeQuotationTotals();
+  saveState();
+
+  const tbody = document.getElementById(`quote-lines-tbody`);
+  if (tbody) {
+    tbody.innerHTML = q.lines.length ? q.lines.map(l => `<tr>
+      <td>${escHtml(l.desc)}</td>
+      <td class="num-cell">${l.qty}</td>
+      <td class="num-cell">${formatUsd(l.unitPrice)}</td>
+      <td class="num-cell"><strong>${formatUsd(l.qty * l.unitPrice)}</strong></td>
+      <td><button type="button" class="btn btn-ghost btn-sm" onclick="removeQuotationLine('${escHtml(l.id)}')">Remove</button></td>
+    </tr>`).join(``) : `<tr><td colspan="5" style="text-align:center; padding:var(--space-md);">No quotation items. Add items above.</td></tr>`;
+  }
+
+  const totBox = document.getElementById(`quote-totals-summary`);
+  if (totBox) {
+    totBox.innerHTML = `
+      <div style="display:flex; justify-content:space-between;"><span>Gross Total</span><strong class="num-cell">${formatUsd(totals.grossTotal)}</strong></div>
+      <div style="display:flex; justify-content:space-between; color:var(--crimson);"><span>${q.discountPct}% Discount</span><strong class="num-cell">- ${formatUsd(totals.discountAmt)}</strong></div>
+      <div style="display:flex; justify-content:space-between; border-top:var(--rule); padding-top:var(--space-xs);"><span>Sub Total</span><strong class="num-cell">${formatUsd(totals.subTotal)}</strong></div>
+      <div style="display:flex; justify-content:space-between;"><span>${q.vatPct}% VAT</span><strong class="num-cell">${formatUsd(totals.vatAmt)}</strong></div>
+      <div style="display:flex; justify-content:space-between; border-top:2px solid var(--primary); padding-top:var(--space-sm); font-size:1.25rem; color:var(--primary);"><span><strong>GRAND TOTAL (USD)</strong></span><strong class="num-cell">${formatUsd(totals.grandTotal)}</strong></div>
+    `;
+  }
+
+  const a4 = document.getElementById(`a4-quote-preview`);
+  if (a4) {
+    const chosenBanks = getSelectedBanks();
+    const bankHtml = chosenBanks.map(b => {
+      const parts = [`<strong>${escHtml(b.bank)}</strong>`];
+      if (b.branch) parts.push(`Branch: ${escHtml(b.branch)}`);
+      if (b.accountName) parts.push(`Account Name: ${escHtml(b.accountName)}`);
+      parts.push(`Account Number: <strong>${escHtml(b.accountNumber)}${b.accountType ? ` (${escHtml(b.accountType)})` : ``}</strong>`);
+      return parts.join(` · `);
+    }).join(`<br>`);
+
+    a4.innerHTML = `
+      <div class="a4-letterhead">
+        <div>
+          <div class="a4-collab">In Collaboration with Chubb Fire (SA) · Authorized Distributor</div>
+          <h3 class="a4-company-name">ADALET FIRE ENGINEERS (PVT) LTD</h3>
+          <div class="a4-branches">
+            <strong>Harare Branch:</strong> 4 Conben Place, Dumfries Rd, Workington, Harare · Tel: 242-759484/5 · adaletfire@zol.co.zw<br>
+            <strong>Bulawayo Branch:</strong> 5 Plumtree Rd, Fox &amp; Bookless Complex, Belmont, Bulawayo · Tel: 09-73304/5 · adaletfireengineers@gmail.com
+          </div>
+        </div>
+        <div style="text-align:right; font-size:0.75rem;">
+          <div><strong>Date:</strong> ${escHtml(q.date)}</div>
+          <div><strong>Ref:</strong> ${escHtml(q.ref)}</div>
+          <div><strong>Currency:</strong> USD QUOTE</div>
+        </div>
+      </div>
+
+      <div class="a4-doc-title">
+        <span>FORMAL QUOTATION (USD)</span>
+        <span>${escHtml(q.client)}</span>
+      </div>
+
+      <div style="margin-bottom: var(--space-md); font-size:0.85rem;">
+        <div><strong>TO: ${escHtml(q.client)}</strong></div>
+        <div style="color:var(--on-surface-variant);">${escHtml(q.address)}</div>
+        <div style="margin-top:var(--space-sm);"><strong>DEAR SIR / MADAM</strong></div>
+        <div style="margin-top:var(--space-xs); color:var(--primary); font-weight:700;">RE: ${escHtml(q.subject)}</div>
+        <p style="margin:var(--space-xs) 0 0;">Please receive our valued quotation for the above as follows:</p>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom: var(--space-md);">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Description of Item</th>
+              <th class="num-cell">Quantity</th>
+              <th class="num-cell">Unit Price USD</th>
+              <th class="num-cell">Total USD</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${q.lines.map(l => `<tr>
+              <td>${escHtml(l.desc)}</td>
+              <td class="num-cell">${l.qty}</td>
+              <td class="num-cell">${formatUsd(l.unitPrice)}</td>
+              <td class="num-cell">${formatUsd(l.qty * l.unitPrice)}</td>
+            </tr>`).join(``)}
+            <tr><td colspan="2"></td><td class="num-cell"><strong>TOTAL</strong></td><td class="num-cell"><strong>${formatUsd(totals.grossTotal)}</strong></td></tr>
+            <tr><td colspan="2"></td><td class="num-cell"><strong>${q.discountPct}% Discount</strong></td><td class="num-cell">${formatUsd(totals.discountAmt)}</td></tr>
+            <tr><td colspan="2"></td><td class="num-cell"><strong>SUB TOTAL</strong></td><td class="num-cell"><strong>${formatUsd(totals.subTotal)}</strong></td></tr>
+            <tr><td colspan="2"></td><td class="num-cell"><strong>${q.vatPct}% VAT</strong></td><td class="num-cell">${formatUsd(totals.vatAmt)}</td></tr>
+            <tr style="background:var(--primary); color:var(--on-primary);">
+              <td colspan="2"></td>
+              <td class="num-cell"><strong>GRAND TOTAL</strong></td>
+              <td class="num-cell"><strong>${formatUsd(totals.grandTotal)}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      ${chosenBanks.length ? `<div style="background:var(--surface-container-low); border-left:4px solid var(--primary); padding:var(--space-sm) var(--space-md); margin-bottom:var(--space-md); font-size:0.8rem;">
+        <div style="font-weight:700; color:var(--crimson); margin-bottom:2px;">NOTE: USD QUOTE — BANK TRANSFER DETAILS</div>
+        <div>If our quotation meets your approval, kindly make bank transfer payable to:</div>
+        <div style="margin-top:4px;">${bankHtml}</div>
+      </div>` : ``}
+
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:0.8125rem; border-top:var(--rule); padding-top:var(--space-md);">
+        <div>
+          <div>We hope this meets with your approval and wait to hear from you soon.</div>
+          <div style="margin-top:var(--space-sm);">Yours Faithfully,</div>
+          <div style="margin-top:var(--space-sm); font-weight:700; color:var(--primary);">M. KANYASA</div>
+          <div>Managing Director / Operations Manager</div>
+          <div>0772 363 739 / 0712 596 327 · www.adaletfire.com</div>
+        </div>
+        <div style="text-align:right; font-size:0.72rem; color:var(--on-surface-variant);">
+          <div>Insured by SFG Insurance (Policy T2/PL/001220)</div>
+          <div>Chubb Fire (SA) Authorized Distributor</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ==================== PURE VANILLA JS MULTI-PAGE A4 PDF GENERATOR ====================
+function sanitizePdfText(str) {
+  return String(str || ``)
+    .replace(/[\u2018\u2019]/g, `'`)
+    .replace(/[\u201C\u201D]/g, `"`)
+    .replace(/[\u2013\u2014]/g, `-`)
+    .replace(/\u2082/g, `2`)
+    .replace(/\u00D7/g, `x`)
+    .replace(/\u2022/g, `*`)
+    .replace(/[^\x20-\x7E]/g, ` `)
+    .replace(/\\/g, `\\\\`)
+    .replace(/\(/g, `\\(`)
+    .replace(/\)/g, `\\)`);
+}
+
+function wrapPdfLines(text, maxChars) {
+  const words = String(text || ``).split(/\s+/);
+  const lines = [];
+  let cur = ``;
+  words.forEach(w => {
+    if (!w) return;
+    if ((cur + ` ` + w).trim().length <= maxChars) {
+      cur = (cur + ` ` + w).trim();
+    } else {
+      if (cur) lines.push(cur);
+      cur = w;
+    }
+  });
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [``];
+}
+
+// ==================== PDF DELIVERY (save dialog -> download link -> manual fallback) ====================
+let _lastPdfUrl = null;
+let _pdfPending = null;
+let _dlCap = null; // viewer-granted `downloads` capability (hosted pages); resolved at startup
+function initDownloadsCapability() {
+  try {
+    if (window.claude && typeof window.claude.use === `function`) {
+      window.claude.use(`downloads`).then(ns => { _dlCap = ns || null; }).catch(() => { _dlCap = null; });
+    }
+  } catch (e) { _dlCap = null; }
+}
+
+function showPdfReady(feedbackId, url, filename, savedMsg) {
+  const el = document.getElementById(feedbackId);
+  if (!el) return;
+  clearTimeout(el._timer);
+  el.className = `feedback-strip is-visible is-success`;
+  el.textContent = ``;
+  const span = document.createElement(`span`);
+  span.appendChild(document.createTextNode(savedMsg ? `${savedMsg} ` : `PDF ready: ${filename}. If your browser did not save it, use: `));
+  if (url) {
+    const dl = document.createElement(`a`);
+    dl.href = url; dl.download = filename; dl.textContent = `Save PDF`;
+    dl.addEventListener(`click`, ev => {
+      if (_dlCap && _pdfPending) {
+        ev.preventDefault();
+        saveViaCapability(_pdfPending.blob, _pdfPending.filename, _pdfPending.feedbackId, _pdfPending.url);
+      }
+    });
+    dl.style.fontWeight = `600`; dl.style.marginRight = `12px`;
+    try {
+      const f = new File([_pdfPending ? _pdfPending.blob : new Blob()], filename, { type: `application/pdf` });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        const sh = document.createElement(`a`);
+        sh.href = `#`; sh.textContent = `Share / Save to Files`;
+        sh.style.fontWeight = `600`; sh.style.marginRight = `12px`;
+        sh.addEventListener(`click`, ev => { ev.preventDefault(); navigator.share({ files: [f], title: filename }).catch(() => {}); });
+        span.appendChild(sh);
+      }
+    } catch (e) {}
+    const op = document.createElement(`a`);
+    op.href = url; op.target = `_blank`; op.rel = `noopener`; op.textContent = `Open in new tab`;
+    op.style.fontWeight = `600`;
+    span.appendChild(dl);
+    span.appendChild(op);
+  }
+  el.appendChild(span);
+}
+
+function saveViaCapability(blob, filename, feedbackId, url) {
+  // Returns true if the capability handled (or is handling) the save
+  if (!_dlCap) return false;
+  _dlCap.save({ filename, data: blob }).then(() => {
+    showPdfReady(feedbackId, url, filename, `Saved ${filename}.`);
+  }).catch(err => {
+    const code = err && err.code;
+    if (code === `declined`) showPdfReady(feedbackId, url, filename, `Save cancelled. Press the button again to retry. `);
+    else if (code === `host_unavailable`) showFeedback(feedbackId, `This app cannot save files. Open the page in a web browser or on a computer to save the PDF.`, `error`);
+    else showPdfReady(feedbackId, url, filename, null);
+  });
+  return true;
+}
+
+function deliverPdf(blob, filename, feedbackId) {
+  // Keep one blob URL alive (never revoke it right after the click - that cancels the download in many browsers)
+  if (_lastPdfUrl) { try { URL.revokeObjectURL(_lastPdfUrl); } catch (e) {} }
+  const url = URL.createObjectURL(blob);
+  _lastPdfUrl = url;
+
+  _pdfPending = { blob, filename, feedbackId, url };
+  if (saveViaCapability(blob, filename, feedbackId, url)) return;
+
+  const triggerAnchorDownload = () => {
+    try {
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      a.rel = `noopener`;
+      a.style.display = `none`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+    } catch (e) { /* manual links below remain available */ }
+    showPdfReady(feedbackId, url, filename, null);
+  };
+
+  // Best case: native "Save as" dialog so the user chooses the folder (Chrome/Edge, top-level page).
+  // Must be called synchronously inside the click handler to keep the user-gesture permission.
+  let canPick = false;
+  try { canPick = typeof window.showSaveFilePicker === `function` && window.isSecureContext && window.top === window.self; } catch (e) { canPick = false; }
+
+  if (canPick) {
+    window.showSaveFilePicker({
+      suggestedName: filename,
+      types: [{ description: `PDF document`, accept: { 'application/pdf': [`.pdf`] } }]
+    }).then(async handle => {
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      showPdfReady(feedbackId, url, filename, `Saved ${handle.name}.`);
+    }).catch(err => {
+      if (err && err.name === `AbortError`) {
+        showPdfReady(feedbackId, url, filename, `Save cancelled. You can still: `);
+      } else {
+        triggerAnchorDownload();
+      }
+    });
+    return;
+  }
+  triggerAnchorDownload();
+}
+
+function createA4PdfDocument() {
+  const W = 595.28;
+  const H = 841.89;
+  const M = 40;
+  const pages = [];
+  let cmds = [];
+  let y = H - M;
+
+  function drawBrandHeader(docTitle) {
+    // Chubb Navy header block
+    cmds.push(`0.043 0.145 0.271 rg 0 ${H - 68} ${W} 68 re f`);
+    // Fire Crimson accent stripe
+    cmds.push(`0.769 0.086 0.110 rg 0 ${H - 73} ${W} 5 re f`);
+    // White title text
+    cmds.push(`1 1 1 rg BT /F2 14 Tf ${M} ${H - 28} Td (${sanitizePdfText(`ADALET FIRE ENGINEERS (PVT) LTD`)}) Tj ET`);
+    cmds.push(`0.86 0.92 1 rg BT /F1 8 Tf ${M} ${H - 42} Td (${sanitizePdfText(`In Collaboration with Chubb Fire (SA) | Harare: 4 Conben Pl, Workington | Bulawayo: 5 Plumtree Rd, Belmont`)}) Tj ET`);
+    cmds.push(`0.86 0.92 1 rg BT /F1 8 Tf ${M} ${H - 54} Td (${sanitizePdfText(`Hotlines: 0772 363 739 / 0712 596 327 / 0772 499 323 | www.adaletfire.com`)}) Tj ET`);
+    // Document banner
+    cmds.push(`0.945 0.953 0.969 rg ${M} ${H - 102} ${W - 2 * M} 20 re f`);
+    cmds.push(`0.043 0.145 0.271 rg BT /F2 10 Tf ${M + 8} ${H - 96} Td (${sanitizePdfText(docTitle)}) Tj ET`);
+    y = H - 118;
+  }
+
+  function newPage(contTitle) {
+    if (cmds.length) pages.push(cmds.join(`\n`));
+    cmds = [];
+    drawBrandHeader(contTitle);
+  }
+
+  function ensureSpace(needed, contTitle) {
+    if (y - needed < 56) newPage(contTitle);
+  }
+
+  function addText(txt, x, size, bold, rgb, dy) {
+    const font = bold ? `/F2` : `/F1`;
+    const c = rgb || `0.07 0.09 0.15`;
+    cmds.push(`${c} rg BT ${font} ${size} Tf ${x} ${y} Td (${sanitizePdfText(txt)}) Tj ET`);
+    if (dy) y -= dy;
+  }
+
+  function addRect(x, yy, w, h, fillRgb, strokeRgb) {
+    if (fillRgb) cmds.push(`${fillRgb} rg ${x} ${yy} ${w} ${h} re f`);
+    if (strokeRgb) cmds.push(`${strokeRgb} RG 0.6 w ${x} ${yy} ${w} ${h} re S`);
+  }
+
+  function addLine(x1, y1, x2, y2, strokeRgb) {
+    cmds.push(`${strokeRgb || `0.82 0.84 0.86`} RG 0.6 w ${x1} ${y1} m ${x2} ${y2} l S`);
+  }
+
+  function finalize(filename, feedbackId) {
+    if (cmds.length) pages.push(cmds.join(`\n`));
+    // Add page footers
+    const totalP = pages.length;
+    for (let i = 0; i < totalP; i++) {
+      pages[i] += `\n0.45 0.48 0.52 rg BT /F1 8 Tf ${M} 24 Td (${sanitizePdfText(`Adalet Fire Engineers (Pvt) Ltd — Authorized Chubb Fire (SA) Distributor — Page ${i + 1} of ${totalP}`)}) Tj ET`;
+    }
+
+    const objects = [];
+    // 1: Catalog, 2: Pages, 3: F1 Helvetica, 4: F2 Helvetica-Bold
+    objects.push(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj`);
+    const pageObjIds = [];
+    const contentObjIds = [];
+    let nextId = 5;
+    for (let i = 0; i < pages.length; i++) {
+      pageObjIds.push(nextId++);
+      contentObjIds.push(nextId++);
+    }
+    objects.push(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(` `)}] /Count ${pages.length} >>\nendobj`);
+    objects.push(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj`);
+    objects.push(`4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj`);
+
+    for (let i = 0; i < pages.length; i++) {
+      const pId = pageObjIds[i];
+      const cId = contentObjIds[i];
+      const stream = pages[i];
+      const byteLen = new TextEncoder().encode(stream).length;
+      objects.push(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cId} 0 R >>\nendobj`);
+      objects.push(`${cId} 0 obj\n<< /Length ${byteLen} >>\nstream\n${stream}\nendstream\nendobj`);
+    }
+
+    const encoder = new TextEncoder();
+    const chunks = [];
+    let offset = 0;
+    const header = `%PDF-1.4\n`;
+    chunks.push(encoder.encode(header));
+    offset += chunks[0].length;
+
+    const offsets = [0];
+    objects.forEach(obj => {
+      offsets.push(offset);
+      const b = encoder.encode(obj + `\n`);
+      chunks.push(b);
+      offset += b.length;
+    });
+
+    const xrefOffset = offset;
+    let xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      xref += String(offsets[i]).padStart(10, `0`) + ` 00000 n \n`;
+    }
+    xref += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+    chunks.push(encoder.encode(xref));
+
+    const totalLen = chunks.reduce((s, c) => s + c.length, 0);
+    const pdfBytes = new Uint8Array(totalLen);
+    let pos = 0;
+    chunks.forEach(c => { pdfBytes.set(c, pos); pos += c.length; });
+
+    const blob = new Blob([pdfBytes], { type: `application/pdf` });
+    deliverPdf(blob, filename, feedbackId);
+  }
+
+  return { W, H, M, getY: () => y, setY: (ny) => { y = ny; }, drawBrandHeader, ensureSpace, addText, addRect, addLine, finalize };
+}
+
+function downloadClientReportPDF() {
+  const sel = document.getElementById(`summary-client-select`);
+  const clientName = (sel && sel.value) ? sel.value : appState.summaryClient;
+  const d = getClientReportData(clientName);
+  const inspector = document.getElementById(`summary-inspector`)?.value || `Adalet Fire Engineers Field Team`;
+
+  const doc = createA4PdfDocument();
+  const title = `ANNUAL FIRE-FIGHTING EQUIPMENT INSPECTION & SERVICE REPORT`;
+  doc.drawBrandHeader(title);
+
+  // Client Metadata Box
+  doc.addRect(doc.M, doc.getY() - 56, doc.W - 2 * doc.M, 58, `0.97 0.975 0.985`, `0.82 0.84 0.86`);
+  doc.setY(doc.getY() - 12);
+  doc.addText(`Client / Property: ${d.clientName}`, doc.M + 8, 10, true, `0.043 0.145 0.271`, 14);
+  doc.addText(`Current Address: ${d.address}`, doc.M + 8, 9, false, null, 13);
+  doc.addText(`Period / Date: ${d.dateRange}   |   Prepared By: ${inspector}`, doc.M + 8, 9, false, null, 13);
+  doc.addText(`Portfolio Summary: ${d.total} Total Units  |  ${d.pass} Serviceable (${d.compliancePct}%)  |  ${d.warn} Corrective  |  ${d.fail} Condemned`, doc.M + 8, 9, true, `0.769 0.086 0.110`, 22);
+
+  // Section 1
+  doc.addText(`1. EXECUTIVE SUMMARY & SCOPE`, doc.M, 11, true, `0.043 0.145 0.271`, 14);
+  wrapPdfLines(`Adalet Fire Engineers (Pvt) Ltd conducted the annual inspection, servicing, and testing of fire-fighting equipment at ${d.clientName} (${d.address}). Condemned or critically deteriorated equipment must be removed and replaced immediately to ensure emergency readiness.`, 92)
+    .forEach(line => doc.addText(line, doc.M, 9, false, null, 12));
+  doc.setY(doc.getY() - 6);
+
+  // Section 2: Equipment Rollup Table
+  doc.ensureSpace(70, title);
+  doc.addText(`2. EQUIPMENT ROLLUP BY TYPE & CONDITION`, doc.M, 11, true, `0.043 0.145 0.271`, 14);
+  doc.addRect(doc.M, doc.getY() - 14, doc.W - 2 * doc.M, 18, `0.043 0.145 0.271`, null);
+  doc.setY(doc.getY() - 9);
+  doc.addText(`Equipment & Size`, doc.M + 6, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Serviceable`, 290, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Low / Fail`, 370, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Condemned`, 440, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Total`, 515, 8.5, true, `1 1 1`, 16);
+
+  Object.entries(d.equipMap).forEach(([eq, v], idx) => {
+    doc.ensureSpace(22, title);
+    if (idx % 2 === 1) doc.addRect(doc.M, doc.getY() - 4, doc.W - 2 * doc.M, 15, `0.95 0.96 0.97`, null);
+    doc.addText(eq.slice(0, 42), doc.M + 6, 8.5, false, null, 0);
+    doc.addText(String(v.pass), 305, 8.5, false, null, 0);
+    doc.addText(String(v.warn), 382, 8.5, false, null, 0);
+    doc.addText(String(v.fail), 455, 8.5, false, null, 0);
+    doc.addText(String(v.total), 520, 8.5, true, null, 15);
+  });
+
+  doc.setY(doc.getY() - 10);
+  doc.ensureSpace(60, title);
+  doc.addText(`3. LOCATION & CONDITION SCHEDULE`, doc.M, 11, true, `0.043 0.145 0.271`, 14);
+  doc.addRect(doc.M, doc.getY() - 14, doc.W - 2 * doc.M, 18, `0.769 0.086 0.110`, null);
+  doc.setY(doc.getY() - 9);
+  doc.addText(`Date`, doc.M + 6, 8, true, `1 1 1`, 0);
+  doc.addText(`Location / Floor`, 105, 8, true, `1 1 1`, 0);
+  doc.addText(`Equipment`, 215, 8, true, `1 1 1`, 0);
+  doc.addText(`Qty`, 355, 8, true, `1 1 1`, 0);
+  doc.addText(`Condition & Remarks`, 390, 8, true, `1 1 1`, 16);
+
+  d.logs.forEach((r, idx) => {
+    doc.ensureSpace(20, title);
+    if (idx % 2 === 1) doc.addRect(doc.M, doc.getY() - 4, doc.W - 2 * doc.M, 14, `0.95 0.96 0.97`, null);
+    doc.addText(r.date || ``, doc.M + 6, 8, false, null, 0);
+    doc.addText(String(r.location).slice(0, 20), 105, 8, false, null, 0);
+    doc.addText(String(r.equipment).slice(0, 26), 215, 8, false, null, 0);
+    doc.addText(String(r.qty), 357, 8, false, null, 0);
+    const note = `${r.condition}${r.remarks ? ` - ${r.remarks}` : ``}`.slice(0, 34);
+    doc.addText(note, 390, 8, false, null, 14);
+  });
+
+  doc.setY(doc.getY() - 12);
+  doc.ensureSpace(50, title);
+  doc.addLine(doc.M, doc.getY() + 6, doc.W - doc.M, doc.getY() + 6);
+  doc.addText(`Prepared By: Adalet Fire Engineers (Pvt) Ltd — Bulawayo & Harare Branches | Authorized Chubb Fire Distributor`, doc.M, 8.5, true, `0.043 0.145 0.271`, 12);
+
+  const safeFile = d.clientName.replace(/[^a-z0-9]+/gi, `_`).replace(/^_|_$/g, ``);
+  doc.finalize(`Adalet_Fire_Report_${safeFile}.pdf`, `summary-feedback`);
+}
+
+function downloadQuotationPDF() {
+  const q = appState.quotation;
+  const totals = computeQuotationTotals();
+  const doc = createA4PdfDocument();
+  const title = `FORMAL USD QUOTATION — REF: ${q.ref}`;
+  doc.drawBrandHeader(title);
+
+  doc.addText(`Date: ${q.date}`, doc.M, 9.5, true, null, 14);
+  doc.addText(`TO: ${q.client}`, doc.M, 11, true, `0.043 0.145 0.271`, 13);
+  doc.addText(`Address: ${q.address}`, doc.M, 9.5, false, null, 18);
+  doc.addText(`DEAR SIR / MADAM`, doc.M, 9.5, true, null, 13);
+  doc.addText(`RE: ${q.subject}`, doc.M, 10, true, `0.769 0.086 0.110`, 14);
+  doc.addText(`Please receive our valued quotation for the above as follows:`, doc.M, 9.5, false, null, 16);
+
+  // Table header
+  doc.addRect(doc.M, doc.getY() - 14, doc.W - 2 * doc.M, 18, `0.043 0.145 0.271`, null);
+  doc.setY(doc.getY() - 9);
+  doc.addText(`Description of Item`, doc.M + 6, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Qty`, 340, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Unit Price USD`, 400, 8.5, true, `1 1 1`, 0);
+  doc.addText(`Total USD`, 490, 8.5, true, `1 1 1`, 16);
+
+  q.lines.forEach((l, idx) => {
+    doc.ensureSpace(22, title);
+    if (idx % 2 === 1) doc.addRect(doc.M, doc.getY() - 4, doc.W - 2 * doc.M, 15, `0.95 0.96 0.97`, null);
+    doc.addText(String(l.desc).slice(0, 52), doc.M + 6, 8.5, false, null, 0);
+    doc.addText(String(l.qty), 345, 8.5, false, null, 0);
+    doc.addText(formatUsd(l.unitPrice), 405, 8.5, false, null, 0);
+    doc.addText(formatUsd(l.qty * l.unitPrice), 490, 8.5, true, null, 15);
+  });
+
+  doc.ensureSpace(95, title);
+  doc.addLine(330, doc.getY() + 4, doc.W - doc.M, doc.getY() + 4);
+  doc.setY(doc.getY() - 8);
+  doc.addText(`TOTAL:`, 390, 9, true, null, 0);
+  doc.addText(formatUsd(totals.grossTotal), 490, 9, true, null, 14);
+  doc.addText(`${q.discountPct}% Discount:`, 390, 9, false, null, 0);
+  doc.addText(formatUsd(totals.discountAmt), 490, 9, false, null, 14);
+  doc.addText(`SUB TOTAL:`, 390, 9, true, null, 0);
+  doc.addText(formatUsd(totals.subTotal), 490, 9, true, null, 14);
+  doc.addText(`${q.vatPct}% VAT:`, 390, 9, false, null, 0);
+  doc.addText(formatUsd(totals.vatAmt), 490, 9, false, null, 16);
+
+  doc.addRect(380, doc.getY() - 5, doc.W - doc.M - 380, 18, `0.043 0.145 0.271`, null);
+  doc.addText(`GRAND TOTAL:`, 388, 9.5, true, `1 1 1`, 0);
+  doc.addText(formatUsd(totals.grandTotal), 490, 9.5, true, `1 1 1`, 26);
+
+  const pdfBanks = getSelectedBanks();
+  if (pdfBanks.length) {
+    const bankLines = pdfBanks.flatMap(b => wrapPdfLines(bankDetailText(b), 108));
+    const boxH = 28 + 12 * bankLines.length;
+    doc.ensureSpace(boxH + 50, title);
+    doc.addRect(doc.M, doc.getY() - (boxH - 4), doc.W - 2 * doc.M, boxH, `0.95 0.96 0.97`, `0.82 0.84 0.86`);
+    doc.setY(doc.getY() - 10);
+    doc.addText(`NOTE: USD QUOTE - BANK TRANSFER DETAILS`, doc.M + 8, 9, true, `0.769 0.086 0.110`, 13);
+    bankLines.forEach(line => doc.addText(line, doc.M + 8, 8.5, false, null, 12));
+    doc.setY(doc.getY() - 4);
+  }
+
+  doc.setY(doc.getY() - 22);
+  doc.addText(`We hope this meets with your approval and wait to hear from you soon.`, doc.M, 9, false, null, 14);
+  doc.addText(`Yours Faithfully,`, doc.M, 9, false, null, 14);
+  doc.addText(`M. KANYASA`, doc.M, 10, true, `0.043 0.145 0.271`, 12);
+  doc.addText(`Managing Director / Operations Manager  |  0772 363 739 / 0712 596 327  |  www.adaletfire.com`, doc.M, 8.5, false, null, 12);
+
+  const safeFile = q.client.replace(/[^a-z0-9]+/gi, `_`).replace(/^_|_$/g, ``);
+  doc.finalize(`Adalet_Quotation_${safeFile}.pdf`, `quote-feedback`);
+}
+
+// ==================== INITIALIZATION ====================
+async function initApp() {
+  initDownloadsCapability();
+  await loadState();
+  renderVisitSetup();
+  updateHeaderCounter();
+  if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+    lucide.createIcons();
+  }
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+
+if (`serviceWorker` in navigator && (location.protocol === `https:` || location.hostname === `localhost`)) {
+  window.addEventListener(`load`, () => { navigator.serviceWorker.register(`./sw.js`).catch(() => {}); });
+}
+</script>
+</body>
+</html>
