@@ -775,6 +775,7 @@ button:focus-visible {
 <main class="page-shell">
 
   <!-- ==================== TAB 1: VISIT SETUP ==================== -->
+  <div id="due-banner" class="no-print"></div>
   <section id="tab-panel-1" class="tab-panel is-active" aria-label="Visit Setup">
     <div class="section-head">
       <div>
@@ -818,6 +819,16 @@ button:focus-visible {
           <div class="field-group">
             <label class="field-label" for="setup-visit-date">Visit Date</label>
             <input type="date" id="setup-visit-date" class="field-input">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="setup-next-due">Next Service Due (month)</label>
+            <input type="month" id="setup-next-due" class="field-input">
+            <div class="btn-row" style="margin-top:6px;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setDuePreset(3)">+3 months</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setDuePreset(6)">+6 months</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="setDuePreset(12)">+12 months</button>
+            </div>
+            <div id="setup-due-hint" style="font-size:0.8rem; margin-top:4px; color:var(--on-surface-variant);"></div>
           </div>
           <div class="field-group">
             <label class="field-label" for="setup-work-type">Type of Work</label>
@@ -1297,6 +1308,7 @@ button:focus-visible {
         </div>
       </div>
       <div id="dash-feedback" class="feedback-strip" role="status"></div>
+      <div id="due-panel" class="layer" style="margin-bottom: var(--space-lg);"></div>
     </div>
 
     <div class="kpi-grid" id="dash-kpis"></div>
@@ -1715,6 +1727,7 @@ function populateClientDropdowns() {
   populateBankSelect();
   renderBankList();
   renderQuickChips();
+  renderDueBanner();
 }
 
 function renderVisitSetup() {
@@ -1750,6 +1763,7 @@ function renderVisitSetup() {
   highlightQuickClientChip(v.client);
   renderClientDirectory();
   renderContactsPanel();
+  updateDueHint();
   updateHeaderCounter();
 }
 
@@ -1794,6 +1808,7 @@ function selectQuickClient(name) {
   highlightQuickClientChip(name);
   clearContactForm();
   renderContactsPanel();
+  updateDueHint();
 }
 
 function onSelectClientFromBase(name) {
@@ -1805,6 +1820,7 @@ function onClientNameTyped(val) {
   highlightQuickClientChip(val);
   if (_editingContactId) clearContactForm();
   renderContactsPanel();
+  updateDueHint();
   const found = getClientObj(val);
   const aInput = document.getElementById(`setup-client-address`);
   if (found && aInput && (!aInput.value || aInput.dataset.autofilled === `true`)) {
@@ -1861,7 +1877,14 @@ function setActiveVisitAndGo() {
     showFeedback(`setup-feedback`, `Client Name is required before starting item logging.`, `error`);
     return;
   }
+  const nextDue = document.getElementById(`setup-next-due`)?.value || ``;
+  if (!nextDue && (workType === `Servicing Fire Extinguisher` || workType === `Water Testing Hose Reels`)) {
+    showFeedback(`setup-feedback`, `Enter the month this client's next service is due (or tap +6 months).`, `error`);
+    document.getElementById(`setup-next-due`)?.focus();
+    return;
+  }
   upsertClientAddress(client, address, branch);
+  if (nextDue) { const co = getClientObj(client); co.nextDue = nextDue; co.lastService = date; }
   const resolvedAddr = address || getClientObj(client)?.address || `Address pending update`;
 
   appState.activeVisit = { client, address: resolvedAddr, date, workType, defaultLocation, branch };
@@ -1898,7 +1921,7 @@ function renderClientDirectory() {
     const qty = unitMap[c.name] || 0;
     return `<tr>
       <td><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px; min-height:36px; text-align:left;" onclick="selectQuickClient('${escHtml(c.name).replace(/&#39;/g, `\\'`)}')">${escHtml(c.name)}</button></td>
-      <td><div style="font-size:0.8125rem;">${escHtml(c.address)}</div><div class="label-mono" style="font-size:0.68rem;">${escHtml(contactSummary(c))}</div></td>
+      <td><div style="font-size:0.8125rem;">${escHtml(c.address)}</div><div class="label-mono" style="font-size:0.68rem;">${escHtml(contactSummary(c))}${c.nextDue ? ` · Due ${escHtml(fmtDueMonth(c.nextDue))}` : ``}</div></td>
       <td class="num-cell">${qty}</td>
     </tr>`;
   }).join(``);
@@ -2432,6 +2455,7 @@ function getFilteredDashboardLogs() {
 
 function renderDashboard() {
   populateClientDropdowns();
+  renderDuePanel();
   const logs = getFilteredDashboardLogs();
   const byCompany = {};
   let totalUnits = 0, passUnits = 0, warnUnits = 0, failUnits = 0;
@@ -2658,6 +2682,85 @@ function downloadPeriodReportPDF() {
 
   doc.finalize(`Adalet_Portfolio_Period_Report_${today}.pdf`, `dash-feedback`);
 }
+
+// ==================== SERVICE DUE REMINDERS ====================
+function fmtDueMonth(m) { return new Date(m + `-01T00:00`).toLocaleDateString(`en`, { month: `short`, year: `numeric` }); }
+function monthsFromNow(m) {
+  const n = new Date(), [y, mo] = m.split(`-`).map(Number);
+  return (y - n.getFullYear()) * 12 + (mo - (n.getMonth() + 1));
+}
+function dueStats() {
+  const rows = appState.clients.filter(c => c.nextDue).map(c => ({ c, d: monthsFromNow(c.nextDue) })).sort((a, b) => a.c.nextDue.localeCompare(b.c.nextDue));
+  return { rows, overdue: rows.filter(r => r.d < 0), now: rows.filter(r => r.d === 0), next: rows.filter(r => r.d === 1), none: appState.clients.length - rows.length };
+}
+function dueLabel(d) { return d < 0 ? `Overdue by ${-d} month${d === -1 ? `` : `s`}` : d === 0 ? `Due this month` : d === 1 ? `Due next month` : `In ${d} months`; }
+function setDuePreset(n) {
+  const base = document.getElementById(`setup-visit-date`)?.value || TODAY;
+  const dt = new Date(base + `T00:00`); dt.setMonth(dt.getMonth() + n, 1);
+  document.getElementById(`setup-next-due`).value = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, `0`)}`;
+}
+function updateDueHint() {
+  const el = document.getElementById(`setup-due-hint`); if (!el) return;
+  const c = getClientObj((document.getElementById(`setup-client-input`)?.value || ``).trim());
+  el.textContent = c && c.nextDue ? `Currently scheduled: ${fmtDueMonth(c.nextDue)}${c.lastService ? ` (last service ${c.lastService})` : ``}. Saving a new month replaces it.` : ``;
+}
+function renderDueBanner() {
+  const b = document.getElementById(`due-banner`); if (!b) return;
+  const s = dueStats(), n = s.overdue.length + s.now.length;
+  if (!n) { b.innerHTML = ``; return; }
+  b.innerHTML = `<div style="background:#fff3cd; border-left:4px solid var(--crimson); padding:10px 16px; margin:0 0 var(--space-sm); display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:0.9rem;"><span><strong>Service reminders:</strong> ${s.overdue.length ? `${s.overdue.length} overdue` : ``}${s.overdue.length && s.now.length ? `, ` : ``}${s.now.length ? `${s.now.length} due this month` : ``}</span><button type="button" class="btn btn-secondary btn-sm" onclick="switchTab(4)">View</button></div>`;
+}
+function renderDuePanel() {
+  const p = document.getElementById(`due-panel`); if (!p) return;
+  const s = dueStats();
+  const canNotify = `Notification` in window;
+  const perm = canNotify ? Notification.permission : `unsupported`;
+  let h = `<div class="label-mono">Service Due Reminders</div><h3 style="margin:0 0 var(--space-xs); color:var(--primary);">Who needs servicing</h3>
+    <p style="margin:0 0 var(--space-sm); font-size:0.85rem; color:var(--on-surface-variant);">${s.overdue.length} overdue · ${s.now.length} due this month · ${s.next.length} due next month${s.none ? ` · ${s.none} client${s.none === 1 ? ` has` : `s have`} no due month set` : ``}</p>`;
+  if (canNotify && perm === `default`) h += `<div class="btn-row" style="margin-bottom:var(--space-sm);"><button type="button" class="btn btn-navy btn-sm" onclick="enableDueNotifications()">Turn on phone notifications</button></div>`;
+  else if (perm === `granted`) h += `<div style="font-size:0.8rem; color:var(--on-surface-variant); margin-bottom:var(--space-sm);">Phone notifications are on. You are alerted when you open the app and something is due.</div>`;
+  else if (perm === `denied`) h += `<div style="font-size:0.8rem; color:var(--crimson); margin-bottom:var(--space-sm);">Notifications are blocked in your browser settings for this site.</div>`;
+  if (!s.rows.length) h += `<div style="font-size:0.875rem; color:var(--on-surface-variant);">No due months saved yet. Enter one under Next Service Due when you start a service visit.</div>`;
+  s.rows.forEach(({ c, d }) => {
+    const col = d < 0 ? `var(--crimson)` : d === 0 ? `#b26a00` : `var(--on-surface-variant)`;
+    const ph = (c.contacts || []).find(x => x.phone);
+    h += `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 12px; border:1px solid var(--outline-variant, #c5ccd6); margin-bottom:6px;"><div><strong>${escHtml(c.name)}</strong><div style="font-size:0.8rem; color:${col}; font-weight:600;">${escHtml(dueLabel(d))} · ${escHtml(fmtDueMonth(c.nextDue))}</div>${ph ? `<div style="font-size:0.8rem;"><a href="tel:${escHtml(ph.phone.replace(/[^\d+]/g, ``))}">${escHtml(ph.name)}: ${escHtml(ph.phone)}</a></div>` : ``}</div><div class="btn-row"><button type="button" class="btn btn-primary btn-sm" data-due-start="${escHtml(c.name)}">Start service</button><button type="button" class="btn btn-ghost btn-sm" data-due-clear="${escHtml(c.name)}">Clear</button></div></div>`;
+  });
+  p.innerHTML = h;
+  p.querySelectorAll(`[data-due-start]`).forEach(b => b.addEventListener(`click`, () => { switchTab(1); selectQuickClient(b.dataset.dueStart); }));
+  p.querySelectorAll(`[data-due-clear]`).forEach(b => b.addEventListener(`click`, () => { const c = getClientObj(b.dataset.dueClear); if (c) { c.nextDue = ``; saveState(); renderDuePanel(); renderDueBanner(); renderClientDirectory(); } }));
+}
+function dueNotifyText() {
+  const s = dueStats(), n = s.overdue.length + s.now.length;
+  if (!n) return null;
+  const names = [...s.overdue, ...s.now].slice(0, 3).map(r => r.c.name).join(`, `);
+  return `${s.overdue.length} overdue, ${s.now.length} due this month: ${names}${n > 3 ? ` and more` : ``}`;
+}
+async function fireDueNotification() {
+  const body = dueNotifyText(); if (!body || !(`Notification` in window) || Notification.permission !== `granted`) return;
+  const opts = { body, icon: `./icons/icon-192.png`, tag: `adalet-due` };
+  try {
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    if (reg && reg.showNotification) await reg.showNotification(`Adalet service reminders`, opts); else new Notification(`Adalet service reminders`, opts);
+  } catch (e) { try { new Notification(`Adalet service reminders`, opts); } catch (e2) {} }
+}
+function maybeNotifyDue() {
+  try {
+    if (!(`Notification` in window) || Notification.permission !== `granted`) return;
+    if (localStorage.getItem(`adalet_due_notified`) === TODAY) return;
+    if (!dueNotifyText()) return;
+    localStorage.setItem(`adalet_due_notified`, TODAY);
+    fireDueNotification();
+  } catch (e) {}
+}
+async function enableDueNotifications() {
+  try {
+    const r = await Notification.requestPermission();
+    if (r === `granted`) { await fireDueNotification(); if (!dueNotifyText()) showFeedback(`dash-feedback`, `Notifications are on. Nothing is due right now.`, `success`); }
+  } catch (e) {}
+  renderDuePanel();
+}
+document.addEventListener(`visibilitychange`, () => { if (!document.hidden) { renderDueBanner(); maybeNotifyDue(); } });
 
 // ==================== CLIENT CONTACTS ====================
 let _editingContactId = null;
@@ -3560,7 +3663,7 @@ async function initApp() {
   }
 }
 
-document.addEventListener(`DOMContentLoaded`, initApp);
+document.addEventListener(`DOMContentLoaded`, () => { initApp(); setTimeout(maybeNotifyDue, 1500); });
 
 if (`serviceWorker` in navigator && (location.protocol === `https:` || location.hostname === `localhost`)) {
   window.addEventListener(`load`, () => { navigator.serviceWorker.register(`./sw.js`).catch(() => {}); });

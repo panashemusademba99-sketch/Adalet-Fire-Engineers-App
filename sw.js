@@ -1,5 +1,5 @@
 // Adalet Fire Engineers - offline cache. Bump CACHE when you change any file.
-const CACHE = 'adalet-fire-v3';
+const CACHE = 'adalet-fire-v4';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './vendor/lucide.min.js', './vendor/chart.umd.min.js',
@@ -27,3 +27,5 @@ self.addEventListener('fetch', e => {
     return r;
   }).catch(() => hit)));
 });
+
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./'))); });
