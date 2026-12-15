@@ -1562,6 +1562,7 @@ async function saveState() {
   } catch (e) {
     // Non-fatal in preview
   }
+  if (typeof window.cloudAfterSave === `function`) window.cloudAfterSave();
 }
 
 async function loadState() {
@@ -3706,5 +3707,7 @@ if (`serviceWorker` in navigator && (location.protocol === `https:` || location.
   window.addEventListener(`load`, () => { navigator.serviceWorker.register(`./sw.js`).catch(() => {}); });
 }
 </script>
+<script src="cloud-config.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

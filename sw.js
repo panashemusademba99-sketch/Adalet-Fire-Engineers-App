@@ -1,7 +1,7 @@
 // Adalet Fire Engineers - offline cache. Bump CACHE when you change any file.
-const CACHE = 'adalet-fire-v5';
+const CACHE = 'adalet-fire-v6';
 const CORE = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './manifest.webmanifest', './cloud-config.js', './cloud.js',
   './vendor/lucide.min.js', './vendor/chart.umd.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
@@ -21,7 +21,12 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('./index.html')));
     return;
   }
-  // Everything else (local files, Google Fonts): cache first, then network and remember it
+  // Our own files: network first (so GitHub updates and config edits arrive), cache as the offline fallback.
+  if (url.origin === location.origin) {
+    e.respondWith(fetch(req).then(r => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(ch => ch.put(req, c)); } return r; }).catch(() => caches.match(req)));
+    return;
+  }
+  // Third-party files (fonts, Firebase library): cache first so the app also starts offline
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r && (r.ok || r.type === 'opaque')) { const c = r.clone(); caches.open(CACHE).then(ch => ch.put(req, c)); }
     return r;
