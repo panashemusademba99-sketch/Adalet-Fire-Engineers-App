@@ -783,6 +783,9 @@ button:focus-visible {
         <h2><strong>Visit Setup</strong> — Client, Address &amp; Floor Configuration</h2>
       </div>
       <div class="btn-row">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdaletBackup()">Save Backup</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('adalet-import-file').click()">Import File</button>
+        <input type="file" id="adalet-import-file" accept=".json,application/json" hidden onchange="importAdaletFile(event)">
         <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-baseline" onclick="handleResetBaseline(this)">
           <i data-lucide="rotate-ccw" style="width:15px;height:15px;" aria-hidden="true"></i>
           Clear Clients &amp; Logs
@@ -2683,6 +2686,40 @@ function downloadPeriodReportPDF() {
   doc.finalize(`Adalet_Portfolio_Period_Report_${today}.pdf`, `dash-feedback`);
 }
 
+// ==================== BACKUP & IMPORT ====================
+function exportAdaletBackup() {
+  const data = { format: `adalet-backup`, version: 1, exportedOn: TODAY, clients: appState.clients, logs: appState.logs, banks: appState.banks || [], quotation: appState.quotation };
+  deliverPdf(new Blob([JSON.stringify(data, null, 1)], { type: `application/json` }), `Adalet_Backup_${TODAY}.json`, `setup-feedback`);
+}
+
+function importAdaletFile(ev) {
+  const f = ev.target.files[0]; ev.target.value = ``;
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result);
+      if (j.format === `adalet-clients` && Array.isArray(j.clients)) {
+        let added = 0;
+        j.clients.forEach(c => {
+          if (!c || !c.name || getClientObj(c.name)) return;
+          appState.clients.push({ name: String(c.name), address: c.address || `Address pending update`, contact: c.contact || `Field Entry`, contacts: Array.isArray(c.contacts) ? c.contacts : [], branch: c.branch || `Bulawayo Branch`, ...(c.nextDue ? { nextDue: c.nextDue } : {}) });
+          added++;
+        });
+        saveState(); populateClientDropdowns(); renderVisitSetup();
+        showFeedback(`setup-feedback`, `Added ${added} new client${added === 1 ? `` : `s`}. ${j.clients.length - added} already existed and were left unchanged.`, `success`);
+      } else if (j.format === `adalet-backup` && Array.isArray(j.clients) && Array.isArray(j.logs)) {
+        if (!confirm(`Replace all clients, logs and bank accounts on this device with this backup?`)) return;
+        appState.clients = j.clients; appState.logs = j.logs; appState.banks = Array.isArray(j.banks) ? j.banks : [];
+        if (j.quotation) appState.quotation = { ...appState.quotation, ...j.quotation };
+        saveState(); populateClientDropdowns(); renderVisitSetup();
+        showFeedback(`setup-feedback`, `Backup restored: ${j.clients.length} clients and ${j.logs.length} log entries.`, `success`);
+      } else throw new Error(`format`);
+    } catch (e) { showFeedback(`setup-feedback`, `That file is not an Adalet backup or client list.`, `error`); }
+  };
+  rd.readAsText(f);
+}
+
 // ==================== SERVICE DUE REMINDERS ====================
 function fmtDueMonth(m) { return new Date(m + `-01T00:00`).toLocaleDateString(`en`, { month: `short`, year: `numeric` }); }
 function monthsFromNow(m) {
@@ -3296,7 +3333,7 @@ function showPdfReady(feedbackId, url, filename, savedMsg) {
   el.className = `feedback-strip is-visible is-success`;
   el.textContent = ``;
   const span = document.createElement(`span`);
-  span.appendChild(document.createTextNode(savedMsg ? `${savedMsg} ` : `PDF ready: ${filename}. If your browser did not save it, use: `));
+  span.appendChild(document.createTextNode(savedMsg ? `${savedMsg} ` : `File ready: ${filename}. If your browser did not save it, use: `));
   if (url) {
     const dl = document.createElement(`a`);
     dl.href = url; dl.download = filename; dl.textContent = `Save PDF`;
@@ -3371,7 +3408,7 @@ function deliverPdf(blob, filename, feedbackId) {
   if (canPick) {
     window.showSaveFilePicker({
       suggestedName: filename,
-      types: [{ description: `PDF document`, accept: { 'application/pdf': [`.pdf`] } }]
+      types: blob.type === `application/json` ? [{ description: `Backup file`, accept: { 'application/json': [`.json`] } }] : [{ description: `PDF document`, accept: { 'application/pdf': [`.pdf`] } }]
     }).then(async handle => {
       const writable = await handle.createWritable();
       await writable.write(blob);

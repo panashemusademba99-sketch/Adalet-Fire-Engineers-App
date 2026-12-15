@@ -1,5 +1,5 @@
 // Adalet Fire Engineers - offline cache. Bump CACHE when you change any file.
-const CACHE = 'adalet-fire-v4';
+const CACHE = 'adalet-fire-v5';
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './vendor/lucide.min.js', './vendor/chart.umd.min.js',
